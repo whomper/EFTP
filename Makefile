@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -54,8 +54,8 @@ CORE    := util charset conn ftp xfer store futil bidi secret ctime tz ovl
 # the UI's code by 700 bytes; a file's start in the folder of 400 575 -> 600
 # ms on the Falcons, 28 Nov 2026)
 LAST    := room room_tos roomask
-ATARI   := libc tos plat_tos net_tos sting gem tls_ovl crash bigbuf
-UI      := main draw win files queue queuepad dialogs popup font fontsel about theme colours dsp_ovl help av alert dialog field mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
+ATARI   := libcpad libc atpad tos plat_tos net_tos sting gem tls_ovl crash bigbuf
+UI      := uipad main draw win files queue queuepad dialogs popup font fontsel about theme colours dsp_ovl help av alert dialog field mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
 
 OBJDIR  := build
 # make PROFILE=20 build/prof/EFTP.PRG: the speed rig's build
@@ -157,6 +157,16 @@ $(OBJDIR)/eftp.elf: $(OBJS) $(OBJDIR)/build.o common/atari/link.ld
 
 $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=hotpad -DPAD_TEXT=$(HOTPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
+# common abd43e5's libc.o grew by 524 bytes and moved the TOS, GEM and UI
+# code after it, where a download's start runs (the event loop, main.c):
+# LIBCPAD before libc.o, ATPAD after it and UIPAD before main.o put tos.o
+# to tls_ovl.o, main.o and queue.o at their 2.17 places modulo 256
+# (28 Nov 2026)
+LIBCPAD := 128
+ATPAD   := 2
+UIPAD   := 244
+$(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$($(shell echo $(basename $(notdir $@)) | tr a-z A-Z)) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # after offpage.o, in the hot block: common abd43e5 made it 8 bytes smaller,
 # and conn.o and charset.o after it, a download's own code, came 8 lower
 # than the speed rig measured them (28 Nov 2026)
@@ -167,7 +177,7 @@ $(OBJDIR)/offpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # the Transfers header's fill_forget (28 Nov 2026): the code after it at its
 # 2.17 place modulo 256, as the speed rig measured it (202 with common
 # 7029ef0; 64 with abd43e5, whose growth put queue.o itself 650 higher)
-QUEUEPAD := 64
+QUEUEPAD := 202
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=queuepad -DPAD_TEXT=$(QUEUEPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/%.o: src/%.c $(HDRS) | $(OBJDIR)
