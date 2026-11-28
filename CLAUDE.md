@@ -137,7 +137,8 @@ with the evidence.
 - **The speed rig's layout** (2.18): the Makefile's pads (HOTPAD, OFFPAD, LIBCPAD, ATPAD, UIPAD, QUEUEPAD) and
   `tools/linkorder.py` (libc.o in 2.17's order, `tools/libc.o.order`) keep the code where 2.17 was measured. New code
   goes in the Makefile's LAST, linked after everything; after a common sync, the pads are worked out again from the
-  link map against the last release's, and the pairs run.
+  link map against the last release's, and the pairs run. linkorder.py's dump and partial are in common since 9baded8
+  (common/tools/linkorder.py): at the next common sync the Makefile calls that one and tools/linkorder.py goes.
 - One `EFTP.PRG` for every Atari (guidelines 7.4): the TLS of a Direct
   connection (the user never sees "Falcon mode"; the INF keeps `FALCON=`)
   is the family's `TLS.OVL`, which a TT or Falcon loads when needed. It
