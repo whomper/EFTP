@@ -119,7 +119,7 @@ static void redraw(OBJECT *tree, short obj)
 
 /* ---------------- a dialog in a window (a multitasking AES) ----------------
  * Where the AES runs several programs at once (MiNT with XaAES, N.AES or
- * MyAES; MagiC), a dialog is a window of the AES's (Erez, 25 Oct 2026):
+ * MyAES; MagiC), a dialog is a window of the AES's (decided 25 Oct 2026):
  * the AES draws its frame, other programs go on running and drawing,
  * and it can be moved. On TOS and EmuTOS it is drawn over the screen as
  * before. */
@@ -128,6 +128,24 @@ const char *dlg_title = "";
 static const char *next_name;		/* dlg_name's, for the next dlg_open */
 static short next_band;			/* dlg_band's, for the next dlg_open */
 void (*dlg_redraw_hook)(const short *msg);
+
+/* the app's own windows drawn behind a dialog (in a window: MiNT, MagiC)
+   in the app's own font and size, not the system font a family dialog
+   pushed (font_sys_push): a GDOS font chosen in the app came out at the
+   system font's height after the About box (a report of 28 Nov 2026).
+   Weak: a program without the pair draws as before */
+#pragma weak font_sys_push
+#pragma weak font_sys_pop
+void font_sys_push(void);
+void font_sys_pop(void);
+static void app_redraw(const short *msg)
+{
+	if (font_sys_pop)
+		font_sys_pop();
+	dlg_redraw_hook(msg);
+	if (font_sys_push)
+		font_sys_push();
+}
 OBJECT *dlg_menu;
 int dlg_window_on = -1;
 
@@ -1427,7 +1445,7 @@ static void held_msg(short *msg)
 		wind_update(BEG_UPDATE);
 	} else if (msg[0] == WM_REDRAW && dlg_redraw_hook && dlg_in_window()) {
 		wind_update(END_UPDATE);
-		dlg_redraw_hook(msg);
+		app_redraw(msg);
 		wind_update(BEG_UPDATE);
 	} else if (msg[0] == WM_REDRAW) {
 		keep_redraw(msg);
@@ -1568,7 +1586,7 @@ static short dlg_evnt_(short flags, short clicks, short mask, short state,
 				e->kstate = 0;
 			} else if (msg[0] == WM_REDRAW && dlg_redraw_hook) {
 				wind_update(END_UPDATE);
-				dlg_redraw_hook(msg);
+				app_redraw(msg);
 				wind_update(BEG_UPDATE);
 			} else if (msg[0] == WM_REDRAW && !(flags & MU_MESAG)) {
 				keep_redraw(msg);	/* for when the dialog is gone */
@@ -2118,7 +2136,7 @@ int dlg_3d_ok(void)
 }
 
 /* one line for the log: what dlg_3d_ok asked the AES and what it answered
-   (a dialog drawn flat where it should be 3D: Erez's Falcon, 8 Nov) */
+   (a dialog drawn flat where it should be 3D: a real Falcon, 8 Nov) */
 int dlg_3d_why(char *buf, int size)
 {
 	int ok = dlg_3d_ok();
