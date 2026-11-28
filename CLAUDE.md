@@ -132,8 +132,12 @@ with the evidence.
   it (EUpdate up to 2.14 unpacks every zip; the last wins). The icons are committed in `icons/`
   (`make icons`). `make test` holds EFTP.PRG's load to `LOADMAX`, a size guard
   (`tests/hatari/memory_test.py` measures the room). No accessory runs on a 1 MB machine (decided 26 Nov 2026;
-  guidelines 2.1, AERA-Atari 042fc11), so EFTP on a 1 MB ST runs alone: at the next release, with the common
-  sync, LOADMAX is rebased on the room of EFTP alone on ST-1, with a margin, and the release's list says so; `make cftest` runs the FireBee build's core under qemu.
+  guidelines 2.1, AERA-Atari 042fc11), so EFTP on a 1 MB ST runs alone: since 2.18 LOADMAX is ST-1's block for it
+  (844,338) less the basepage and 256 KB of working memory; `make cftest` runs the FireBee build's core under qemu.
+- **The speed rig's layout** (2.18): the Makefile's pads (HOTPAD, OFFPAD, LIBCPAD, ATPAD, UIPAD, QUEUEPAD) and
+  `tools/linkorder.py` (libc.o in 2.17's order, `tools/libc.o.order`) keep the code where 2.17 was measured. New code
+  goes in the Makefile's LAST, linked after everything; after a common sync, the pads are worked out again from the
+  link map against the last release's, and the pairs run.
 - One `EFTP.PRG` for every Atari (guidelines 7.4): the TLS of a Direct
   connection (the user never sees "Falcon mode"; the INF keeps `FALCON=`)
   is the family's `TLS.OVL`, which a TT or Falcon loads when needed. It
@@ -196,6 +200,10 @@ the ST: decided 20 Nov 2026).
 
 **Lifted for the FireBee packages (decided 22 Nov 2026: the other apps native on the FireBee too):** done in
 2.16. Maintenance is back since.
+
+**Lifted for the room check (decided 28 Nov 2026: a download that won't fit asks, Download anyway or Cancel):**
+2.18, with the Transfers header's colour, common abd43e5, gateway/ 1.64 and LOADMAX's rebase. Maintenance is back
+since.
 
 **Released for the Gateway wording (decided 22 Nov 2026):** 2.17. 2.16's memory note is in 2.16's own
 notes, corrected through the Notes workflow. Maintenance is back since.
