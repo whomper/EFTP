@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -76,14 +76,14 @@ PROFILE ?= 20
 # shared code growing behind them moves none of them (17 Nov 2026: common's
 # sync moved a file's start in the folder of 400 575 -> 585 ms on
 # Falcon-4:256 with NVDI; with them here, 570-580)
-HOT     := xfer ftp files draw win text offpage conn charset
+HOT     := xfer ftp files draw win text offpage offpad conn charset
 # then a pad (common/atari/codepad.S) that keeps the code after the hot
 # block where 2.11's speed was measured, modulo 256: common's conn.c grew by
 # 426 bytes (17 Nov 2026) and moved all of it by 170, a file's start in the
 # folder of 400 575 -> 595 ms on Falcon-4:256 with NVDI (with the pad:
-# 575-580; 212 since common a62cb16's text.c; 60 since common c0fa029 and the resize's event call, 19 Nov 2026; 30 since common 7029ef0, text.c's scr_rows by the CPU, 22 Nov 2026; room.c, the room check out of the hot block and xfer_run as long as before, 28 Nov 2026, kept it at 30; 38 with common abd43e5, offpage.o 8 bytes smaller). When a hot object grows, set HOTPAD so str_copy keeps its place
+# 575-580; 212 since common a62cb16's text.c; 60 since common c0fa029 and the resize's event call, 19 Nov 2026; 30 since common 7029ef0, text.c's scr_rows by the CPU, 22 Nov 2026; room.c, the room check out of the hot block and xfer_run as long as before, 28 Nov 2026, kept it at 30; with common abd43e5 offpage.o is 8 bytes smaller, and OFFPAD takes its place). When a hot object grows, set HOTPAD so str_copy keeps its place
 # modulo 256 (0x...3e, as at 8864e9d) and run the speed pair against 2.11
-HOTPAD  := 38
+HOTPAD  := 30
 OBJS0   := $(OBJDIR)/crt0.o $(OBJDIR)/sting_s.o $(OBJDIR)/nf.o $(OBJDIR)/crash_s.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(HOT))) $(OBJDIR)/hotpad.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(filter-out $(HOT),$(CORE) $(ATARI) $(UI)))) \
@@ -157,6 +157,12 @@ $(OBJDIR)/eftp.elf: $(OBJS) $(OBJDIR)/build.o common/atari/link.ld
 
 $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=hotpad -DPAD_TEXT=$(HOTPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
+# after offpage.o, in the hot block: common abd43e5 made it 8 bytes smaller,
+# and conn.o and charset.o after it, a download's own code, came 8 lower
+# than the speed rig measured them (28 Nov 2026)
+OFFPAD := 8
+$(OBJDIR)/offpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+	$(CC) -m68000 -DPAD_NAME=offpad -DPAD_TEXT=$(OFFPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # after queue.o, which grew by 54 bytes for the room check's status line and
 # the Transfers header's fill_forget (28 Nov 2026): the code after it at its
 # 2.17 place modulo 256, as the speed rig measured it (202 with common
