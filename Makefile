@@ -81,9 +81,9 @@ HOT     := xfer ftp files draw win text offpage conn charset
 # block where 2.11's speed was measured, modulo 256: common's conn.c grew by
 # 426 bytes (17 Nov 2026) and moved all of it by 170, a file's start in the
 # folder of 400 575 -> 595 ms on Falcon-4:256 with NVDI (with the pad:
-# 575-580; 212 since common a62cb16's text.c; 60 since common c0fa029 and the resize's event call, 19 Nov 2026; 30 since common 7029ef0, text.c's scr_rows by the CPU, 22 Nov 2026; room.c, the room check out of the hot block and xfer_run as long as before, 28 Nov 2026, kept it at 30). When a hot object grows, set HOTPAD so str_copy keeps its place
+# 575-580; 212 since common a62cb16's text.c; 60 since common c0fa029 and the resize's event call, 19 Nov 2026; 30 since common 7029ef0, text.c's scr_rows by the CPU, 22 Nov 2026; room.c, the room check out of the hot block and xfer_run as long as before, 28 Nov 2026, kept it at 30; 38 with common abd43e5, offpage.o 8 bytes smaller). When a hot object grows, set HOTPAD so str_copy keeps its place
 # modulo 256 (0x...3e, as at 8864e9d) and run the speed pair against 2.11
-HOTPAD  := 30
+HOTPAD  := 38
 OBJS0   := $(OBJDIR)/crt0.o $(OBJDIR)/sting_s.o $(OBJDIR)/nf.o $(OBJDIR)/crash_s.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(HOT))) $(OBJDIR)/hotpad.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(filter-out $(HOT),$(CORE) $(ATARI) $(UI)))) \
@@ -159,8 +159,9 @@ $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=hotpad -DPAD_TEXT=$(HOTPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # after queue.o, which grew by 54 bytes for the room check's status line and
 # the Transfers header's fill_forget (28 Nov 2026): the code after it at its
-# place modulo 256, as the speed rig measured it (QUEUEPAD + 54 = 256)
-QUEUEPAD := 202
+# 2.17 place modulo 256, as the speed rig measured it (202 with common
+# 7029ef0; 64 with abd43e5, whose growth put queue.o itself 650 higher)
+QUEUEPAD := 64
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=queuepad -DPAD_TEXT=$(QUEUEPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/%.o: src/%.c $(HDRS) | $(OBJDIR)
