@@ -11,6 +11,8 @@
      name too, and no dialog is left (against the dialog's shot)
   3. the font is in EFTP.INF; EFTP started again draws its folder whole
      in it, with a Hebrew file name
+  4. (before 3's start) About opened and closed with Return: both panes as
+     before it, every row, in the GDOS font at its size
 
     font_test.py WORKDIR [MACHINE]     (Xvfb, xdotool, pip install pyftpdlib pillow)
 
@@ -208,6 +210,22 @@ try:
               % (100 * changed(after, later)))
         whole(after, *LOCAL_PANE, local_n, "new font, local pane")
         whole(after, *REMOTE_PANE, remote_n, "new font, server pane")
+        # 4. About opened and closed: the panes come back in the GDOS font
+        # at its size (the box draws in the system font between
+        # font_sys_push and font_sys_pop; common's aboutbox.c, 28 Nov 2026)
+        r.move(24, 8, 0.3)
+        time.sleep(1.5)
+        r.click(60, 26)
+        time.sleep(4)
+        about = r.shot("7a-about")
+        check(changed(later, about) > 0.02, "About opened (%.1f%% changed)" % (100 * changed(later, about)))
+        r.key(K["RETURN"])
+        time.sleep(4)
+        closed = r.shot("7b-about-closed")
+        d = changed(later, closed, (0, 100, 640, 340))
+        check(d < 0.005, "About closed: the panes as before it, in the GDOS font (%.2f%% changed)" % (100 * d))
+        whole(closed, *LOCAL_PANE, local_n, "after About, local pane")
+        whole(closed, *REMOTE_PANE, remote_n, "after About, server pane")
         now = font_line()
         print("     EFTP.INF: %s, then %s" % (was or "no FONT=", now or "no FONT="), flush=True)
         check(now and now != was and not now.startswith("FONT=1,"), "the font saved in EFTP.INF")

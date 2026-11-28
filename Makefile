@@ -275,11 +275,12 @@ $(OBJDIR)/replay_%: tests/fuzz/fuzz_%.c $(HOSTSRC) $(HDRS) $(HOSTLIB) $(REPLAYSR
 # the stack in EFTP.PRG's code: a 68000's address error (the guidelines,
 # The machines; common's oddaccess.py). And EFTP.PRG's load (text, data
 # and BSS: what TOS must find free in one block to start it) against
-# LOADMAX: on a 1 MB ST beside EContact's accessory, 2.15's 363,364 bytes
-# had less than 1 KB to spare, and 2.16's first candidate, 1,020 more,
-# didn't start (the hub's family check, 22 Nov 2026). LOADMAX keeps 1 KB
-# under 2.15's; tests/hatari/memory_test.py measures the room on ST-1
-LOADMAX := 362340
+# LOADMAX, a size guard. No accessory runs on a 1 MB machine (decided 26
+# Nov 2026; the guidelines, 2.1), so EFTP there runs alone: ST-1's block
+# for it is 844,338 bytes (tests/hatari/memory_test.py, 28 Nov 2026); less
+# the basepage and 256 KB kept for EFTP's own working memory (the lists,
+# the transfer buffers, the windows), 581,938, and LOADMAX 568 KB under it
+LOADMAX := 581632
 test: $(OBJDIR)/unit $(addprefix $(OBJDIR)/replay_,$(FUZZERS)) $(OBJDIR)/eftp.elf build/prof/EFTP.PRG binary/eftp.prg
 	$(OBJDIR)/unit
 	@for f in $(FUZZERS); do \
@@ -288,7 +289,7 @@ test: $(OBJDIR)/unit $(addprefix $(OBJDIR)/replay_,$(FUZZERS)) $(OBJDIR)/eftp.el
 	python3 common/tools/oddaccess.py $(OBJDIR)/eftp.elf
 	@python3 -c 'import struct,sys; t,d,b=struct.unpack(">III",open("binary/eftp.prg","rb").read(14)[2:]); n=t+d+b; \
 	  print("load: text %d + data %d + bss %d = %d bytes, LOADMAX %d (%d under)" % (t,d,b,n,$(LOADMAX),$(LOADMAX)-n)); \
-	  sys.exit(n > $(LOADMAX))' || { echo "FAIL EFTP.PRG's load is over LOADMAX: a 1 MB ST with EContact's accessory can't start it"; exit 1; }
+	  sys.exit(n > $(LOADMAX))' || { echo "FAIL EFTP.PRG's load is over LOADMAX: on a 1 MB ST it would leave less than 256 KB to work in"; exit 1; }
 loadmax:
 	@echo $(LOADMAX)
 

@@ -13,11 +13,10 @@ from its header and checks:
 
   1. the probe said the block (TPA);
   2. EFTP.PRG starts on ST-1 with room to spare: TPA - 256 - load;
-  3. EFTP.PRG's load is within LOADMAX (the Makefile's, make test's
-     budget): EContact's accessory takes the most room of the family's
-     beside it, and 2.15 (363,364 bytes) had less than 1 KB to spare there
-     (the hub's family check, 22 Nov 2026); 2.16's first candidate, 1,020
-     bytes more, didn't start.
+  3. EFTP.PRG's load is within LOADMAX (the Makefile's, make test's size
+     guard): no accessory runs on a 1 MB machine (decided 26 Nov 2026), so
+     the block is EFTP's alone; LOADMAX leaves 256 KB of it to work in
+     (844,338 bytes on ST-1, 28 Nov 2026).
 
     memory_test.py WORKDIR [MACHINE]   (ST-1 by default)
 """
