@@ -29,7 +29,7 @@ This puts them back:
 
 One ORDER file per object (OBJ.order next to it); the object's name in
 LINKED is matched by its file name. In an ORDER file, a line +N is N bytes
-of gap (partial), and a line starting # a note.
+of gap (partial only), and a line starting # a note.
 """
 import os
 import re
@@ -54,7 +54,7 @@ def script(base, out, orders, linked):
     named = {}
     for path in orders:
         obj = os.path.basename(path)[:-len(".order")]
-        named[obj] = [s.strip() for s in open(path) if s.strip()]
+        named[obj] = [s.strip() for s in open(path) if s.strip() and not s.startswith(("#", "+"))]
     rows = []
     for o in linked:
         name = os.path.basename(o)
