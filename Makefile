@@ -162,8 +162,8 @@ $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # LIBCPAD before libc.o, ATPAD after it and UIPAD before main.o put tos.o
 # to tls_ovl.o, main.o and queue.o at their 2.17 places modulo 256
 # (28 Nov 2026)
-LIBCPAD := 128
-ATPAD   := 2
+LIBCPAD := 172
+ATPAD   := 38
 UIPAD   := 244
 $(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$($(shell echo $(basename $(notdir $@)) | tr a-z A-Z)) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
@@ -190,6 +190,19 @@ $(OBJDIR)/%.o: common/src/%.c $(HDRS) | $(OBJDIR)
 	$(CC) $(CFLAGS) -c -o $@ $<
 $(OBJDIR)/%.o: common/atari/%.c $(HDRS) | $(OBJDIR)
 	$(CC) $(CFLAGS) -c -o $@ $<
+# libc.o's code in 2.17's order (tools/libc.o.order, from 2.17's link map by
+# tools/linkorder.py dump): common's libc.c gained functions in its middle
+# on 26 Nov 2026 (acc_core), which moved the ones after it by different
+# amounts, memcpy and the str* 136 bytes, malloc to vsnprintf 254, and a
+# file's start in the folder of 400 took 15 ms more on the Falcons. A
+# partial link makes its sections one, 2.17's first, the new ones last.
+# (mkfirebee.py replays only the compile: the FireBee's libc.o is GCC's
+# own order, which no speed rig measures)
+$(OBJDIR)/libc.ld: tools/libc.o.order tools/linkorder.py | $(OBJDIR)
+	python3 tools/linkorder.py partial $< $@
+$(OBJDIR)/libc.o: common/atari/libc.c $(HDRS) $(OBJDIR)/libc.ld | $(OBJDIR)
+	$(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) -m68000 -nostdlib -r -Wl,-T,$(OBJDIR)/libc.ld -o $@.r $@ && mv $@.r $@
 $(OBJDIR)/%.o: common/ui/%.c $(HDRS) | $(OBJDIR)
 	$(CC) $(CFLAGS) -c -o $@ $<
 # a 24 KB stack (48 KB by default): EFTP's deepest is a folder deleted
