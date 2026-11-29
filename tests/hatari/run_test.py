@@ -206,9 +206,9 @@ try:
     time.sleep(0.5 * PAUSE)
     r.key(K["ESC"])
     time.sleep(5 * PAUSE)
-    size = os.path.getsize(sting2)
+    size = os.path.getsize(sting2) if os.path.exists(sting2) else -1
     time.sleep(5 * PAUSE)
-    check(os.path.getsize(sting2) == size and size < 250000,
+    check(size > 0 and os.path.getsize(sting2) == size and size < 250000,
           "6: Esc stopped it while files were added (%d bytes, then no more)" % size)
     check(not said("RETR /pub/atari/demos/"), "6: nothing of demos asked for")
     r.shot("6-stopped")
