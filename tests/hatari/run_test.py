@@ -52,9 +52,10 @@ def held(scancode, shift=False, ctrl=False, alt=False):
     mods = [k for on, k in ((ctrl, K["CTRL"]), (shift, K["SHIFT"]), (alt, K["ALT"])) if on]
     for k in mods:
         r.cmd("hatari-event", "keydown", str(k))
-    r.cmd("hatari-event", "keydown", str(scancode))
+    # in hex, as rig.key sends it: "1" alone would be the key 1, not Esc
+    r.cmd("hatari-event", "keydown", "0x%02x" % scancode)
     time.sleep(0.04)
-    r.cmd("hatari-event", "keyup", str(scancode))
+    r.cmd("hatari-event", "keyup", "0x%02x" % scancode)
     for k in reversed(mods):
         r.cmd("hatari-event", "keyup", str(k))
     time.sleep(0.08)
