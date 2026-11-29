@@ -56,6 +56,42 @@ static void progress_changed(long i)
 			n += !xq[k].isdir;
 		first_seen = 1;
 		printf("files at start: %ld\n", n);
+		/* as the UI does while a run goes (decided 29 Nov 2026):
+		   ADD_DURING=remote|local puts a file at its end, UNQUEUE_DURING=name
+		   takes the waiting row whose remote path ends so out */
+		if (getenv("ADD_DURING")) {
+			char r[300], *bar;
+			str_copy(r, getenv("ADD_DURING"), sizeof(r));
+			if ((bar = strchr(r, '|')) != 0) {
+				/* ADD_N: that many, local names NAME.0.. (past the
+				   queue's room: they wait, and go in between files) */
+				long times = getenv("ADD_N") ? atol(getenv("ADD_N")) : 1, j, ok = 0;
+				*bar = 0;
+				for (j = 0; j < times; j++) {
+					char lp[320];
+					if (times > 1)
+						snprintf(lp, sizeof(lp), "%s.%ld", bar + 1, j);
+					else
+						str_copy(lp, bar + 1, sizeof(lp));
+					ok += xfer_add(XD_DOWN, 0, r, lp, rpath_base(r), -1, CT_NONE, 0, 0) != 0;
+				}
+				printf("added during the run: %s\n", ok == times ? "yes" : "no");
+				if (getenv("ADD_TWICE")) {
+					long before = xn;
+					xfer_add(XD_DOWN, 0, r, bar + 1, rpath_base(r), -1, CT_NONE, 0, 0);
+					printf("added twice: %s\n", xn == before ? "one row" : "two rows");
+				}
+			}
+		}
+		if (getenv("UNQUEUE_DURING")) {
+			const char *nm = getenv("UNQUEUE_DURING");
+			for (k = 0; k < xn; k++)
+				if (xq[k].state == XS_WAIT && !strcmp(rpath_base(xq[k].remote), nm)) {
+					xfer_unqueue(k);
+					printf("unqueued during the run: %s %s\n", nm,
+					       xq[k].state == XS_GONE ? "gone" : "still there");
+				}
+		}
 	}
 	tick();
 }

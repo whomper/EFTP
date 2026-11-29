@@ -287,6 +287,26 @@ Double-click a folder (or Return) to open it, `..` or Backspace goes up.
 While files go, the window stays alive: other windows can be moved and
 the progress shows. Esc, Undo or the red Stop button stops the transfer.
 
+While a transfer runs you can also:
+
+- **look around**: scroll both panes and the transfers, select files,
+  and open folders on the Atari;
+- **add files**: select more on either side and press **Upload** or
+  **Download** (^T), drag them across, or double-click a file on the
+  server. They go to the end of the transfer that is running, and a
+  folder is listed when its turn comes. If they won't fit on the drive,
+  you are asked as before.
+- **take files out**: in the transfers, select the ones still waiting
+  (Shift+click adds or removes one, Control+click selects everything
+  from the last one clicked) and press **Del**, or right-click and
+  **Remove from the list**. They show "Removed" and are skipped, and
+  their rows go when the transfer ends. The file being transferred
+  stays.
+
+What needs the connection for itself waits until the transfer ends:
+opening a folder on the server, renaming, deleting, new folders and
+the other menus.
+
 A download gathers in memory and goes to the disk in one go when it
 has all come, so the disk doesn't hold up the line while it works. EFTP
 uses TT RAM when the computer has it; otherwise as much ST RAM as is
@@ -371,7 +391,7 @@ connection goes in the middle of a transfer, EFTP connects again by
 itself and goes on the same way.
 
 **Transfers > Clear the finished ones** and **Clear the list** tidy the
-list; Del removes the selected row, and so does its right-click menu.
+list; Del removes the selected rows, and so does their right-click menu.
 
 ## Text and binary
 

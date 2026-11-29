@@ -18,7 +18,39 @@
 #include "charset.h"
 
 short show_log;
-static long qsel = -1;			/* the row chosen with the mouse */
+static long qsel = -1;			/* the cursor's row, and a range's start */
+/* the rows selected (decided 29 Nov 2026: several, to take out of the
+   queue): qmark[i] for row i, as many as qmarkn */
+static char *qmark;
+static long qmarkn;
+
+static int marked(long i)
+{
+	return i >= 0 && i < qmarkn && qmark[i];
+}
+
+static void marks_clear(void)
+{
+	if (qmark)
+		memset(qmark, 0, (size_t)qmarkn);
+}
+
+static int mark_set(long i, int on)
+{
+	if (i < 0 || i >= xn)
+		return 0;
+	if (i >= qmarkn) {
+		long n = xn + 32;
+		char *m = realloc(qmark, (size_t)n);
+		if (!m)
+			return 0;
+		memset(m + qmarkn, 0, (size_t)(n - qmarkn));
+		qmark = m;
+		qmarkn = n;
+	}
+	qmark[i] = (char)on;
+	return 1;
+}
 static short state_col;			/* where the state column starts, in characters */
 static long last_run = -1;		/* the row whose bar was drawn last */
 
@@ -259,7 +291,7 @@ static void draw_white(WIN *w, GRECT *clip)
 	win_clip_rows(w, clip, &i, &end);
 	for (; i < xn && i < end; i++) {
 		XITEM *x = &xq[i];
-		short y = w->work.y + w->head_h + (short)((i - w->top) * ch), lit = i == qsel;
+		short y = w->work.y + w->head_h + (short)((i - w->top) * ch), lit = marked(i);
 		short fl = lit ? TX_INVERSE : 0, up = x->dir == XD_UP, rest = cols - sx;
 		char t[120], a[16], b[16], sp[16];
 		if (lit) {
@@ -353,6 +385,9 @@ static void draw_white(WIN *w, GRECT *clip)
 			text_pen_at(lit ? 1 : pen[P_DIM], x0 + sx * cw, y, t, n, rest, fl | TX_LTR);
 			break;
 		}
+		case XS_GONE:	/* taken out during the run: goes when it ends */
+			text_pen_at(lit ? 1 : pen[P_DIM], x0 + sx * cw, y, "Removed", 7, rest, fl | TX_LTR);
+			break;
 		}
 	}
 }
@@ -402,6 +437,15 @@ static void progress_status(long i)
 
 void queue_changed(long i)
 {
+	static long rows_were;
+	if (xn != rows_were) {
+		/* rows came or went (a folder's contents go in after it): the
+		   selection, by row, would name others; it goes */
+		marks_clear();
+		if (qsel >= xn)
+			qsel = xn - 1;
+		rows_were = xn;
+	}
 	if (i < 0 || show_log) {
 		if (!show_log) {
 			w_queue.total = xn;
@@ -550,39 +594,77 @@ void queue_run(void)
 
 /* ---------------- mouse and keys ---------------- */
 
+/* the rows selected that can go: all but the running one */
+static long removable(void)
+{
+	long i, n = 0;
+	for (i = 0; i < xn; i++)
+		n += marked(i) && xq[i].state != XS_RUN && xq[i].state != XS_GONE;
+	return n;
+}
+
+/* the selected rows out of the queue (during a run: "Removed", gone at
+   its end; xfer_unqueue) */
+static void remove_marked(WIN *w)
+{
+	long i;
+	for (i = xn - 1; i >= 0; i--)
+		if (marked(i) && xq[i].state != XS_RUN)
+			xfer_unqueue(i);
+	marks_clear();
+	if (qsel >= xn)
+		qsel = xn - 1;
+	queue_changed(-1);
+	(void)w;
+}
+
+/* a click: the row alone; Shift: that row in or out; Control: the rows
+   from the last one clicked to this (as the file panes, 5.8) */
 static void click(WIN *w, short mx, short my, short clicks, short kstate)
 {
-	long row, old = qsel;
+	long row, k;
 	(void)mx;
 	(void)clicks;
-	(void)kstate;
 	if (show_log)
 		return;
 	row = w->top + (my - w->work.y - w->head_h) / ch;
-	qsel = row < xn ? row : -1;
-	if (old >= 0)
-		win_redraw_lines(w, old, 1);
-	if (qsel >= 0)
-		win_redraw_lines(w, qsel, 1);
+	if (row < 0 || row >= xn) {
+		marks_clear();
+		qsel = -1;
+	} else if ((kstate & K_CTRL) && qsel >= 0 && qsel < xn) {
+		long a = qsel < row ? qsel : row, b = qsel < row ? row : qsel;
+		for (k = a; k <= b; k++)
+			mark_set(k, 1);
+	} else if (kstate & (K_LSHIFT | K_RSHIFT)) {
+		mark_set(row, !marked(row));
+		qsel = row;
+	} else {
+		marks_clear();
+		mark_set(row, 1);
+		qsel = row;
+	}
+	win_redraw(w, 0);
 }
 
 static void rclick(WIN *w, short mx, short my)
 {
 	const char *lab[8];
 	short cmd[8], n = 0, r;
-	click(w, mx, my, 1, 0);
-	if (!show_log && qsel >= 0 && xq[qsel].state != XS_RUN) {
+	long row = w->top + (my - w->work.y - w->head_h) / ch;
+	if (!marked(row))
+		click(w, mx, my, 1, 0);
+	if (!show_log && removable()) {
 		lab[n] = "Remove from the list  Del";
 		cmd[n++] = -1;
 		lab[n] = "-";
 		cmd[n++] = 0;
 	}
 	if (!show_log) {
-		lab[n] = xfer_count(XS_FAIL) + xfer_count(XS_STOP) ? "Retry the failed ones" : "~Retry the failed ones";
+		lab[n] = xfer_count(XS_FAIL) + xfer_count(XS_STOP) && !running ? "Retry the failed ones" : "~Retry the failed ones";
 		cmd[n++] = C_RETRY;
-		lab[n] = xfer_count(XS_DONE) + xfer_count(XS_SKIP) ? "Clear the finished ones" : "~Clear the finished ones";
+		lab[n] = xfer_count(XS_DONE) + xfer_count(XS_SKIP) && !running ? "Clear the finished ones" : "~Clear the finished ones";
 		cmd[n++] = C_CLEARDONE;
-		lab[n] = xn ? "Clear the list" : "~Clear the list";
+		lab[n] = xn && !running ? "Clear the list" : "~Clear the list";
 		cmd[n++] = C_CLEARALL;
 		lab[n] = "-";
 		cmd[n++] = 0;
@@ -592,26 +674,20 @@ static void rclick(WIN *w, short mx, short my)
 	r = popup_m(mx, my, lab, n);
 	if (r < 0)
 		return;
-	if (cmd[r] == -1) {
-		xfer_remove(qsel);
-		qsel = -1;
-		queue_changed(-1);
-	} else if (cmd[r]) {
+	if (cmd[r] == -1)
+		remove_marked(w);
+	else if (cmd[r])
 		ui_command(cmd[r]);
-	}
 }
 
 static int key(WIN *w, short kstate, short k)
 {
 	short scan = KEY_SCAN(k);
-	(void)kstate;
 	if (show_log)
 		return 0;
-	if (scan == 0x53 && qsel >= 0 && qsel < xn && !running) {	/* Delete */
-		xfer_remove(qsel);
-		if (qsel >= xn)
-			qsel = xn - 1;
-		queue_changed(-1);
+	if (scan == 0x53) {	/* Delete: the selected rows, during a run too */
+		if (removable())
+			remove_marked(w);
 		return 1;
 	}
 	if ((scan == 0x48 || scan == 0x50) && xn) {
@@ -621,6 +697,12 @@ static int key(WIN *w, short kstate, short k)
 			qsel = 0;
 		if (qsel >= xn)
 			qsel = xn - 1;
+		if (kstate & (K_LSHIFT | K_RSHIFT))
+			mark_set(qsel, 1);	/* Shift: the selection grows */
+		else {
+			marks_clear();
+			mark_set(qsel, 1);
+		}
 		win_redraw_lines(w, old, 1);
 		win_redraw_lines(w, qsel, 1);
 		win_ensure_visible(w, qsel);

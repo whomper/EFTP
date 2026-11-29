@@ -29,3 +29,11 @@ int room_ask(int drive, long need_kb, long free_kb)
 	return alert(2, "[2][Not enough room on drive %c:|The download needs %s;|%s is free.][Download anyway|Cancel]",
 		     'A' + drive, n, f) == 1;
 }
+
+/* the server folder the pane shows: during a run the connection moves
+   about (xfer.c's folders), so the one it began in (decided 29 Nov 2026:
+   files added during a run go where the pane says) */
+const char *rcwd(void)
+{
+	return running ? xfer_home : ftp ? ftp->cwd : "";
+}

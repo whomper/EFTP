@@ -131,8 +131,8 @@ static int enabled(int i)
 {
 	switch (i) {
 	case B_CONNECT: return !running;
-	case B_UP: return !running && ftp && files_count(SIDE_LOCAL) > 0;
-	case B_DOWN: return !running && ftp && files_count(SIDE_REMOTE) > 0;
+	case B_UP: return ftp && files_count(SIDE_LOCAL) > 0;	/* during a run too: to its end */
+	case B_DOWN: return ftp && files_count(SIDE_REMOTE) > 0;
 	case B_STOP: return running;
 	}
 	return 0;

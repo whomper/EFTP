@@ -21,7 +21,7 @@
 #define XD_DOWN 0		/* server -> Atari */
 #define XD_UP   1		/* Atari -> server */
 
-enum { XS_WAIT, XS_RUN, XS_DONE, XS_FAIL, XS_SKIP, XS_STOP };
+enum { XS_WAIT, XS_RUN, XS_DONE, XS_FAIL, XS_SKIP, XS_STOP, XS_GONE };	/* XS_GONE: taken out during a run */
 
 typedef struct {
 	short dir;		/* XD_* */
@@ -50,6 +50,12 @@ void xfer_clear_done(void);		/* finished and skipped ones go */
 void xfer_clear_all(void);		/* everything not running */
 void xfer_retry(void);			/* failed and stopped ones wait again */
 void xfer_remove(long i);
+void xfer_unqueue(long i);		/* the user's: during a run, XS_GONE until it ends */
+void xfer_purge(void);			/* the XS_GONE rows go */
+/* a run is going (xfer_run): xfer_add puts files at the end; xfer_home is
+   the server folder the pane showed when it began */
+extern int xfer_busy;
+extern char xfer_home[256];
 
 /* run every waiting item on f; 0 when stopped or the line went, else 1.
    *failed counts the items that failed */

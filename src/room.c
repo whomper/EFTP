@@ -74,8 +74,11 @@ static long room_count(int d, long cl, int there)
    a file, so a download that fits costs one Dfree. When one is short the
    UI asks: download anyway (a full disk then fails a file as it always
    did), or cancel: those downloads fail ("not enough room on C:") for
-   Retry, and 0: nothing starts */
-int room_check(void)
+   Retry, and 0: nothing starts. With from, files added while a run goes
+   (decided 29 Nov 2026): everything still waiting is counted, as it all
+   needs the room, but it asks only when one from item from on goes to a
+   short drive, and Cancel fails only those */
+int room_check(long from)
 {
 	long need[26], cl[26], room[26], i;
 	char seen_drv[26];
@@ -97,10 +100,15 @@ int room_check(void)
 	for (d = 0; d < 26; d++)
 		if (seen_drv[d] && room[d] >= 0 && need[d] > room[d]) {
 			unsigned long now;
+			for (i = from; i < xn; i++)
+				if (xq[i].dir == XD_DOWN && xq[i].state == XS_WAIT && drive_of(xq[i].local) == d)
+					break;
+			if (i == xn)
+				continue;	/* none of the new ones goes there */
 			if (xfer_noroom && xfer_noroom(d, need[d], room[d]))
 				continue;	/* download anyway */
 			now = pf_ms();
-			for (i = 0; i < xn; i++)
+			for (i = from; i < xn; i++)
 				if (xq[i].dir == XD_DOWN && xq[i].state == XS_WAIT && drive_of(xq[i].local) == d) {
 					xq[i].state = XS_FAIL;
 					xq[i].t0 = xq[i].t1 = now;

@@ -182,6 +182,11 @@ static int focus_side(void)
 	return f == &w_remote ? SIDE_REMOTE : SIDE_LOCAL;
 }
 
+static int during_run(short cmd);
+static void command(short cmd);
+static int shortcut(short kstate, short key);
+static void wait_release(void);
+
 void menu_update(void)
 {
 	int side = focus_side(), n = (int)files_count(side);
@@ -195,10 +200,14 @@ void menu_update(void)
 		for (t = bar; t->title; t++)
 			for (it = t->items; it->text; it++)
 				if (it->cmd)
-					enable(it->cmd, !running);
+					enable(it->cmd, !running || during_run(it->cmd));
 		was_running = running;
-		if (running)
+		if (running) {
+			enable(C_TRANSFER, ftp && n > 0);
+			enable(C_UPLOAD, ftp && nl > 0);
+			enable(C_DOWNLOAD, ftp && nr > 0);
 			return;
+		}
 	}
 	enable(C_CUT, 0);		/* in dialogs only: no text in the window */
 	enable(C_COPY, side_of(win_focused()) >= 0);
@@ -340,10 +349,14 @@ static void handle_poll_event(short which, short *msg, AEVENT *ev)
 		case WM_ICONIFY:
 		case WM_UNICONIFY:
 		case WM_ALLICONIFY:
+		case WM_ARROWED:	/* the view, while it runs (decided 29 Nov 2026) */
+		case WM_VSLID:
+		case WM_HSLID:
 			win_message(msg);
 			break;
-		case MN_SELECTED:
-			menu_tnormal(mb.tree, msg[3], 1);	/* not now */
+		case MN_SELECTED:	/* command() takes only what adds to the run */
+			command(mbar_command(&mb, msg[4]));
+			menu_tnormal(mb.tree, msg[3], 1);
 			break;
 		case AP_TERM:
 			conn_stop = 1;
@@ -359,12 +372,29 @@ static void handle_poll_event(short which, short *msg, AEVENT *ev)
 	}
 	if (which & MU_KEYBD) {
 		short scan = KEY_SCAN(ev->kreturn);
-		if ((scan == 0x01 || scan == 0x61) &&	/* Esc, Undo */
-		    (!esc_quiet_until || (long)(pf_ms() - esc_quiet_until) >= 0))
-			conn_stop = 1;
+		if (scan == 0x01 || scan == 0x61) {	/* Esc, Undo */
+			if (!esc_quiet_until || (long)(pf_ms() - esc_quiet_until) >= 0)
+				conn_stop = 1;
+		} else if (!main_iconified) {
+			/* the panes' keys and the shortcuts: what only moves the
+			   view, or puts files in the run, works; the rest waits */
+			WIN *top = win_focused();
+			if (!shortcut(ev->kstate, ev->kreturn) && top && top->key)
+				top->key(top, ev->kstate, ev->kreturn);
+			menu_update();
+		}
 	}
-	if ((which & MU_BUTTON) && toolbar_stop_hit(ev->mx, ev->my))
-		conn_stop = 1;
+	if (which & MU_BUTTON) {
+		if (toolbar_stop_hit(ev->mx, ev->my))
+			conn_stop = 1;
+		else if (!main_iconified) {
+			/* the panes and their bars, the toolbar's Upload and
+			   Download: selecting, scrolling, adding to the run */
+			if (win_mouse(ev->mx, ev->my, ev->mbutton, 1, ev->kstate))
+				menu_update();
+			wait_release();
+		}
+	}
 }
 
 /* after a stop: the keys still waiting go, and for a second Esc and
@@ -655,10 +685,17 @@ void main_closed(void)
 	do_quit();
 }
 
+/* while a run goes (D19; decided 29 Nov 2026): what puts files at its
+   end, and what only changes the view */
+static int during_run(short cmd)
+{
+	return cmd == C_TRANSFER || cmd == C_UPLOAD || cmd == C_DOWNLOAD || cmd == C_SELALL || cmd == C_LOG;
+}
+
 static void command(short cmd)
 {
 	int side = focus_side();
-	if (running)
+	if (running && !during_run(cmd))
 		return;
 	switch (cmd) {
 	case C_ABOUT: dlg_about(); break;
@@ -819,7 +856,8 @@ static int shortcut(short kstate, short key)
 	}
 #endif
 	if (scan == 0x62) {		/* Help */
-		help_key_pressed();
+		if (!running)
+			help_key_pressed();
 		return 1;
 	}
 	if (scan == 0x01) {		/* Esc: read again, as the desktop does */

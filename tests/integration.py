@@ -159,6 +159,38 @@ def main():
     check(r.returncode != 0 and "no room on C:" in r.stdout and not os.path.exists(os.path.join(work, "DEMOS")),
           "a folder with no room: refused, no folder made: " + r.stdout)
 
+    # while a run goes (decided 29 Nov 2026): a file added comes at the
+    # run's end; a waiting one taken out doesn't come, and its row goes
+    shutil.rmtree(os.path.join(work, "DEMOS"), ignore_errors=True)
+    if os.path.exists(got):
+        os.remove(got)
+    r = cli(port, "get", "/pub/demos", ".", env={"ADD_DURING": "/pub/BIG.DAT|" + os.path.join(".", "BIG.DAT")})
+    check(r.returncode == 0 and "added during the run: yes" in r.stdout and os.path.exists(got)
+          and open(got, "rb").read() == big and os.path.exists(os.path.join(work, "DEMOS", "SCREEN~1.PNG")),
+          "a file added during the run came after the folder: " + r.stdout)
+    shutil.rmtree(os.path.join(work, "DEMOS"), ignore_errors=True)
+    # the same one twice during the run: it goes in once
+    r = cli(port, "get", "/pub/demos", ".", env={"ADD_DURING": "/pub/BIG.DAT|" + os.path.join(".", "BIG.DAT"), "ADD_N": "1", "ADD_TWICE": "1"})
+    check(r.returncode == 0 and r.stdout.count("RETR /pub/BIG.DAT") <= 1 and "added twice: one row" in r.stdout,
+          "the same file added twice during the run: one row: " + r.stdout[-300:])
+    if os.path.exists(got):
+        os.remove(got)
+    shutil.rmtree(os.path.join(work, "DEMOS"), ignore_errors=True)
+    # 40 more than the queue has room for: the rest wait, go in between files
+    r = cli(port, "get", "/pub/demos", ".", env={"ADD_DURING": "/pub/demos/screenshot-001.png|" + os.path.join(".", "N"), "ADD_N": "40"})
+    came = [n for n in os.listdir(work) if n.startswith("N.")]
+    check(r.returncode == 0 and "added during the run: yes" in r.stdout and len(came) == 40,
+          "40 files added during the run, past the queue's room: %d came" % len(came))
+    for n in came:
+        os.remove(os.path.join(work, n))
+    shutil.rmtree(os.path.join(work, "DEMOS"), ignore_errors=True)
+    r = cli(port, "get", "/pub/demos", ".", env={"UNQUEUE_DURING": "screenshot-002.png"})
+    check(r.returncode == 0 and "unqueued during the run: screenshot-002.png gone" in r.stdout
+          and os.path.exists(os.path.join(work, "DEMOS", "SCREEN~1.PNG"))
+          and not os.path.exists(os.path.join(work, "DEMOS", "SCREEN~2.PNG")),
+          "a waiting file taken out during the run didn't come: " + r.stdout)
+    shutil.rmtree(os.path.join(work, "DEMOS"), ignore_errors=True)
+
     # a whole folder down: 8+3 names, nested folders, text
     r = cli(port, "get", "/pub/demos", ".")
     check(r.returncode == 0, "get folder: " + r.stdout + r.stderr)

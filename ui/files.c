@@ -152,8 +152,9 @@ void files_titles(void)
 	side_info(&sd[SIDE_LOCAL], SIDE_LOCAL, i, sizeof(i));
 	win_info(&w_local, i);
 	if (ftp) {
-		char *d = cs_to_atari(ftp->cwd, (long)strlen(ftp->cwd), ftp->utf8 ? CS_UTF8 : CS_LATIN1, 0);
-		snprintf(t, sizeof(t), "%s", d ? d : ftp->cwd);
+		const char *cwd = rcwd();
+		char *d = cs_to_atari(cwd, (long)strlen(cwd), ftp->utf8 ? CS_UTF8 : CS_LATIN1, 0);
+		snprintf(t, sizeof(t), "%s", d ? d : cwd);
 		free(d);
 	} else {
 		str_copy(t, "Server", sizeof(t));
@@ -199,7 +200,7 @@ static void redraw_row(SIDE *s, long row);
 
 static const char *side_dir(int side)
 {
-	return side == SIDE_LOCAL ? ldir : ftp ? ftp->cwd : "";
+	return side == SIDE_LOCAL ? ldir : ftp ? rcwd() : "";
 }
 
 /* a row as drawn, in a number: its entry, selected, the cursor's frame */
@@ -340,6 +341,8 @@ static const char *read_done = "";
 static void remote_load_keep(const char *keep)
 {
 	SIDE *s = &sd[SIDE_REMOTE];
+	if (running)
+		return;		/* the connection is the run's */
 	remember(SIDE_REMOTE);
 	aes_profile_tag("server folder read");
 	flist_free(&s->l);
@@ -468,7 +471,7 @@ static void drive_menu(WIN *w, short mx, short my)
 void remote_cd(const char *dir)
 {
 	char keep[256] = "";
-	if (!ftp)
+	if (!ftp || running)
 		return;
 	if (!strcmp(dir, ".."))
 		str_copy(keep, rpath_base(ftp->cwd), sizeof(keep));
@@ -836,6 +839,8 @@ long files_count(int side)
 static void open_row(SIDE *s, int side, long row)
 {
 	FENTRY *e = entry(s, row);
+	if (running && side == SIDE_REMOTE && (!e || e->type != FE_FILE))
+		return;		/* a server folder waits for the run's end; a file goes into it */
 	if (!e) {
 		if (row == 0 && s->up)
 			side == SIDE_LOCAL ? local_cd("..") : remote_cd("..");
@@ -869,15 +874,18 @@ void files_transfer(int side)
 	SIDE *s = &sd[side];
 	long i, added = 0, before;
 	void (*keep)(long);
-	if (running || !ftp) {
-		if (!ftp)
-			alert(1, "[1][Connect to a server first.][ OK ]");
+	const char *cwd;
+	if (!ftp) {
+		alert(1, "[1][Connect to a server first.][ OK ]");
 		return;
 	}
 	if (!files_count(side))
 		return;
-	if (!check_line())
+	/* during a run they go to its end (decided 29 Nov 2026): the line is
+	   the run's, and the server folder the pane's, not where it is now */
+	if (!running && !check_line())
 		return;
+	cwd = rcwd();
 	/* the Transfers pane drawn once for them all, not whole for each one
 	   added: a file took 70 ms on a stock Falcon, 90 on an ST, and the
 	   run then drew it again (400 chosen: 400 times) */
@@ -897,7 +905,7 @@ void files_transfer(int side)
 			FENTRY *e = &s->l.e[i];
 			if (!s->mark[i])
 				continue;
-			rpath_join(rp, sizeof(rp), ftp->cwd, e->name);
+			rpath_join(rp, sizeof(rp), cwd, e->name);
 			path_join(lp, sizeof(lp), ldir, names + i * LNAME);
 			if (xfer_add(XD_DOWN, e->type == FE_DIR, rp, lp, e->disp, e->size, e->mtime, e->wall,
 				     is_text(e->name, cur_site)))
@@ -911,7 +919,7 @@ void files_transfer(int side)
 			if (!s->mark[i])
 				continue;
 			remote_name(e->name, rn, sizeof(rn), ftp->utf8);
-			rpath_join(rp, sizeof(rp), ftp->cwd, rn);
+			rpath_join(rp, sizeof(rp), cwd, rn);
 			path_join(lp, sizeof(lp), ldir, e->name);
 			if (xfer_add(XD_UP, e->type == FE_DIR, rp, lp, e->disp, e->size, e->mtime, 1,
 				     is_text(e->name, cur_site)))
@@ -919,7 +927,10 @@ void files_transfer(int side)
 		}
 	}
 	xfer_changed = keep;
-	if (added)
+	if (added && running) {
+		if (keep)
+			keep(-1);	/* at the run's end, which goes on to them */
+	} else if (added)
 		queue_run();		/* which draws the pane, with its new rows */
 	else if (xn != before && keep)
 		keep(-1);		/* old rows of the same files went */
@@ -1142,7 +1153,7 @@ static void rclick(WIN *w, short mx, short my)
 		select_only(s, row);
 	e = entry(s, s->cur);
 	if (e && e->type == FE_DIR && s->nmarks == 1) {
-		lab[n] = "Open          Return";
+		lab[n] = running && side == SIDE_REMOTE ? "~Open          Return" : "Open          Return";
 		cmd[n++] = -1;
 	}
 	if (files_count(side) && ftp) {
@@ -1154,22 +1165,23 @@ static void rclick(WIN *w, short mx, short my)
 		cmd[n++] = 0;
 	}
 	if (files_count(side)) {
-		lab[n] = s->nmarks == 1 ? "Rename...        ^E" : "~Rename...        ^E";
+		lab[n] = s->nmarks == 1 && !running ? "Rename...        ^E" : "~Rename...        ^E";
 		cmd[n++] = C_RENAME;
-		lab[n] = "Delete...       Del";
+		lab[n] = running ? "~Delete...       Del" : "Delete...       Del";
 		cmd[n++] = C_DELETE;
 		if (side == SIDE_REMOTE && s->nmarks == 1) {
-			lab[n] = "Permissions...   ^I";
+			lab[n] = running ? "~Permissions...   ^I" : "Permissions...   ^I";
 			cmd[n++] = C_CHMOD;
 		}
 		lab[n] = "-";
 		cmd[n++] = 0;
 	}
-	lab[n] = side == SIDE_LOCAL && !ldir[0] ? "~New folder...    ^N" : "New folder...    ^N";
+	/* during a run only what puts files in its queue, and the view (D19) */
+	lab[n] = (side == SIDE_LOCAL && !ldir[0]) || running ? "~New folder...    ^N" : "New folder...    ^N";
 	cmd[n++] = C_NEWFOLDER;
 	lab[n] = "Select all       ^A";
 	cmd[n++] = C_SELALL;
-	lab[n] = "Refresh          ^R";
+	lab[n] = running ? "~Refresh          ^R" : "Refresh          ^R";
 	cmd[n++] = C_REFRESH;
 	r = popup_m(mx, my, lab, n);
 	if (r < 0)

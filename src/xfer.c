@@ -58,6 +58,11 @@ void rpath_up(char *path)
 
 /* ---------------- the queue ---------------- */
 
+static XITEM *add_later(void);
+extern int xfer_busy;
+static XITEM *later;
+static long nlater;
+
 static char *dup0(const char *s)
 {
 	return strdup(s ? s : "");
@@ -107,6 +112,23 @@ XITEM *xfer_add(int dir, int isdir, const char *remote, const char *local, const
 {
 	XITEM *x;
 	long i;
+	if (xfer_busy) {
+		/* during a run: at the end, where it moves nothing (above);
+		   one already waiting or going isn't put in again (Download
+		   pressed twice) */
+		for (i = 0; i < xn + nlater; i++) {
+			XITEM *o = i < xn ? &xq[i] : &later[i - xn];
+			if (o->dir == dir && (o->state == XS_WAIT || o->state == XS_RUN) &&
+			    !strcmp(o->remote, remote) && !strcmp(o->local, local))
+				return o;
+		}
+		x = xn < xcap ? insert_at(xn) : add_later();
+		if (!x)
+			return 0;
+		fill(x, dir, isdir, remote, local, disp, size, mtime, wall, text);
+		changed(-1);
+		return x;
+	}
 	/* the same file again: the old row, stopped or failed, goes */
 	for (i = xn - 1; i >= 0; i--)
 		if (xq[i].dir == dir && xq[i].state != XS_RUN && xq[i].state != XS_WAIT &&
@@ -134,6 +156,28 @@ void xfer_remove(long i)
 	drop(&xq[i]);
 	memmove(&xq[i], &xq[i + 1], (xn - i - 1) * sizeof(XITEM));
 	xn--;
+}
+
+/* a row taken out of the queue by its user: at once, but during a run
+   it only says so (XS_GONE, skipped) and goes when the run ends, as the
+   queue can't move then. The one running stays */
+void xfer_unqueue(long i)
+{
+	if (i < 0 || i >= xn || xq[i].state == XS_RUN)
+		return;
+	if (xfer_busy)
+		xq[i].state = XS_GONE;
+	else
+		xfer_remove(i);
+}
+
+void xfer_purge(void)
+{
+	long i;
+	for (i = xn - 1; i >= 0; i--)
+		if (xq[i].state == XS_GONE)
+			xfer_remove(i);
+	changed(-1);
 }
 
 long xfer_count(int state)
@@ -858,34 +902,63 @@ static int run_file(FTP *f, long i)
 	return XS_DONE;
 }
 
-int room_check(void);		/* room.c */
+int room_check(long from);	/* room.c */
 
-int xfer_run(FTP *f, const SITE *site, long *failed)
+/* A run takes more files while it goes (decided 29 Nov 2026): xfer_add
+   puts them at the queue's end. Where the queue has room they go in at
+   once, so the row shows; else they wait in "later" and go in between
+   two files, as the queue can't move while one is in run_file's hands
+   (x points into it). xfer_home is the server folder the pane showed
+   when the run began: the connection's own moves about as it goes */
+int xfer_busy;
+char xfer_home[256];
+static long caplater;
+
+static XITEM *add_later(void)
+{
+	if (nlater == caplater) {
+		long cap = caplater ? caplater * 2 : 16;
+		XITEM *n = realloc(later, cap * sizeof(XITEM));
+		if (!n)
+			return 0;
+		later = n;
+		caplater = cap;
+	}
+	memset(&later[nlater], 0, sizeof(XITEM));
+	return &later[nlater++];
+}
+
+/* the ones that waited go in, at the end */
+static void take_later(void)
+{
+	long k;
+	for (k = 0; k < nlater; k++) {
+		XITEM *x = insert_at(xn);
+		if (!x)
+			break;
+		*x = later[k];
+	}
+	nlater = 0;
+	changed(-1);
+}
+
+/* every folder's contents from item from on, all the way down (a
+   folder's folders come after it, so the loop gets to them too) */
+static int list_from(FTP *f, const SITE *site, long from, long *failed, int *moved)
 {
 	long i;
-	char back[256];
-	int moved = 0, ok = 1;
-	str_copy(back, f->cwd, sizeof(back));
-	*failed = 0;
-	all_choice = -1;
-	seen_forget();		/* the folders may have changed since */
-	ftp_progress = progress;
-	/* first every folder's contents, all the way down (a folder's
-	   folders come after it, so the loop gets to them too) */
-	for (i = 0; i < xn; i++) {
+	for (i = from; i < xn; i++) {
 		int r;
 		if (xq[i].state != XS_WAIT || !xq[i].isdir || xq[i].listed)
 			continue;
-		if (!ftp_alive(f) || conn_stop) {
-			ok = 0;
-			break;
-		}
+		if (!ftp_alive(f) || conn_stop)
+			return 0;
 		cur = i;
 		xq[i].state = XS_RUN;
 		xq[i].note[0] = 0;
 		xq[i].t0 = pf_ms();
 		changed(i);
-		moved |= xq[i].dir == XD_DOWN;
+		*moved |= xq[i].dir == XD_DOWN;
 		r = xq[i].dir == XD_DOWN ? list_down(f, site, i) : list_up(f, site, i);
 		xq[i].t1 = pf_ms();
 		if (r) {
@@ -897,23 +970,42 @@ int xfer_run(FTP *f, const SITE *site, long *failed)
 				(*failed)++;
 		}
 		changed(-1);
-		if (xq[i].state == XS_STOP) {
-			ok = 0;
-			break;
-		}
+		if (xq[i].state == XS_STOP)
+			return 0;
 	}
-	/* the room the downloads need, before the first file comes down */
-	if (ok && !room_check())
-		ok = 0;
-#ifndef __mcoldfire__
-	/* xfer_run as long as 2.17's (0x8b8): the hot code after it where the
-	   speed rig was measured; 4 bytes short, a file's start in the
-	   folder of 400 took 25 ms more on the Falcons */
-	__asm__ volatile ("nop\n\tnop");
-#endif
+	return 1;
+}
+
+int xfer_run(FTP *f, const SITE *site, long *failed)
+{
+	long i, fresh;
+	char *back = xfer_home;
+	int moved = 0, ok;
+	str_copy(back, f->cwd, sizeof(xfer_home));
+	*failed = 0;
+	all_choice = -1;
+	seen_forget();		/* the folders may have changed since */
+	ftp_progress = progress;
+	xfer_busy = 1;
+	/* first every folder's contents, then the room the downloads need,
+	   before the first file comes down */
+	ok = list_from(f, site, 0, failed, &moved) && room_check(0);
+	fresh = xn;
 	/* then the folders and files, in order */
 	for (i = 0; i < xn && ok; i++) {
 		int st;
+		if (nlater)
+			take_later();
+		if (i >= fresh) {
+			/* files added while it ran, reached: their folders
+			   listed, their room asked for; Cancel fails them only */
+			if (!list_from(f, site, fresh, failed, &moved)) {
+				ok = 0;
+				break;
+			}
+			room_check(fresh);
+			fresh = xn;
+		}
 		if (xq[i].state == XS_FAIL && !xq[i].t0) {
 			/* refused as it was put in the queue (fill: a name too
 			   long), counted once */
@@ -950,7 +1042,13 @@ int xfer_run(FTP *f, const SITE *site, long *failed)
 			ok = 0;
 			break;
 		}
+		if (i == xn - 1 && nlater)
+			take_later();	/* added during the last one: the loop goes on */
 	}
+	xfer_busy = 0;
+	if (nlater)
+		take_later();		/* stopped: what was added waits for the next run */
+	xfer_purge();
 	cur = -1;
 	ftp_progress = 0;
 	/* back to the folder the server pane shows */
