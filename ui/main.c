@@ -412,7 +412,7 @@ void keys_flush(void)
 
 void ui_poll(void)
 {
-	short msg[8], which, wait = 0, mb, mx, my;
+	short msg[8], which, wait = 0, n = 0, mb, mx, my;
 	AEVENT ev;
 	/* TOS 1.04's AES, asked with no wait, gives the timer and keeps a key
 	   or a press for a later call: on an ST during a download, keys came
@@ -425,9 +425,14 @@ void ui_poll(void)
 	vq_mouse(vdi_h, &mb, &mx, &my);
 	if (aes_version() < 0x0200 || Bconstat(2) || (mb & 3))
 		wait = 1;
-	which = evnt_multi_(MU_MESAG | MU_KEYBD | MU_BUTTON | MU_TIMER, 1, 1, 1, wait, msg, &ev);
-	if (which & ~MU_TIMER)
-		handle_poll_event(which, msg, &ev);
+	/* and all that waits, not one a turn: on an ST a turn comes a few
+	   times a second, and keys typed meanwhile (Down, Down, Tab) queued
+	   up for seconds */
+	do {
+		which = evnt_multi_(MU_MESAG | MU_KEYBD | MU_BUTTON | MU_TIMER, 1, 1, 1, wait, msg, &ev);
+		if (which & ~MU_TIMER)
+			handle_poll_event(which, msg, &ev);
+	} while ((which & ~MU_TIMER) && ++n < 16);
 }
 
 /* waiting for the network. While data moves (some came or went in the
