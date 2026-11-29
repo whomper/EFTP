@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -76,7 +76,7 @@ PROFILE ?= 20
 # shared code growing behind them moves none of them (17 Nov 2026: common's
 # sync moved a file's start in the folder of 400 575 -> 585 ms on
 # Falcon-4:256 with NVDI; with them here, 570-580)
-HOT     := xfer ftp files draw win text offpage offpad conn charset
+HOT     := xfer xferpad ftp files filespad draw win winpad text offpage offpad conn charset
 # then a pad (common/atari/codepad.S) that keeps the code after the hot
 # block where 2.11's speed was measured, modulo 256: common's conn.c grew by
 # 426 bytes (17 Nov 2026) and moved all of it by 170, a file's start in the
@@ -162,10 +162,16 @@ $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # LIBCPAD before libc.o, ATPAD after it and UIPAD before main.o put tos.o
 # to tls_ovl.o, main.o and queue.o at their 2.17 places modulo 256
 # (28 Nov 2026)
+# after xfer.o, files.o and win.o, which 2.19 changed (work while a
+# transfer runs, 29 Nov 2026): the hot objects after each at their 2.18
+# places modulo 256
+XFERPAD  := 148
+FILESPAD := 158
+WINPAD   := 154
 LIBCPAD := 172
 ATPAD   := 38
-UIPAD   := 244
-$(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+UIPAD   := 176
+$(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o $(OBJDIR)/xferpad.o $(OBJDIR)/filespad.o $(OBJDIR)/winpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$($(shell echo $(basename $(notdir $@)) | tr a-z A-Z)) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # after offpage.o, in the hot block: common abd43e5 made it 8 bytes smaller,
 # and conn.o and charset.o after it, a download's own code, came 8 lower
@@ -177,7 +183,7 @@ $(OBJDIR)/offpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # the Transfers header's fill_forget (28 Nov 2026): the code after it at its
 # 2.17 place modulo 256, as the speed rig measured it (202 with common
 # 7029ef0; 64 with abd43e5, whose growth put queue.o itself 650 higher)
-QUEUEPAD := 202
+QUEUEPAD := 122
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=queuepad -DPAD_TEXT=$(QUEUEPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/%.o: src/%.c $(HDRS) | $(OBJDIR)
@@ -203,6 +209,26 @@ $(OBJDIR)/libc.ld: tools/libc.o.order tools/linkorder.py | $(OBJDIR)
 $(OBJDIR)/libc.o: common/atari/libc.c $(HDRS) $(OBJDIR)/libc.ld | $(OBJDIR)
 	$(CC) $(CFLAGS) -c -o $@ $<
 	$(CC) -m68000 -nostdlib -r -Wl,-T,$(OBJDIR)/libc.ld -o $@.r $@ && mv $@.r $@
+# The hot objects 2.19 changed (work while a transfer runs, decided 29 Nov
+# 2026) the same way: tools/keeporder.py made their ORDER files from 2.18's
+# link map and the plain build's, each function where 2.18 had it, a
+# changed one's old room kept as a gap and its new code at the object's
+# end. Made again only from a plain build (one without these rules), when
+# one of them changes
+$(OBJDIR)/%.ld: tools/%.o.order tools/linkorder.py | $(OBJDIR)
+	python3 tools/linkorder.py partial $< $@ --subalign
+$(OBJDIR)/xfer.o: src/xfer.c $(HDRS) $(OBJDIR)/xfer.ld | $(OBJDIR)
+	$(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) -m68000 -nostdlib -r -Wl,-T,$(OBJDIR)/xfer.ld -o $@.r $@ && mv $@.r $@
+	$(CROSS)objcopy --set-section-alignment .text=2 $@
+$(OBJDIR)/files.o: ui/files.c $(HDRS) $(OBJDIR)/files.ld | $(OBJDIR)
+	$(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) -m68000 -nostdlib -r -Wl,-T,$(OBJDIR)/files.ld -o $@.r $@ && mv $@.r $@
+	$(CROSS)objcopy --set-section-alignment .text=2 $@
+$(OBJDIR)/win.o: ui/win.c $(HDRS) $(OBJDIR)/win.ld | $(OBJDIR)
+	$(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) -m68000 -nostdlib -r -Wl,-T,$(OBJDIR)/win.ld -o $@.r $@ && mv $@.r $@
+	$(CROSS)objcopy --set-section-alignment .text=2 $@
 $(OBJDIR)/%.o: common/ui/%.c $(HDRS) | $(OBJDIR)
 	$(CC) $(CFLAGS) -c -o $@ $<
 # a 24 KB stack (48 KB by default): EFTP's deepest is a folder deleted

@@ -154,6 +154,7 @@ void queue_run(void);			/* run what waits */
 void queue_log(const char *dir, const char *line);	/* ftp_watch */
 extern short show_log;			/* the pane shows the server's messages */
 void queue_show_log(int on);
+void queue_select_all(void);		/* ^A with the transfers' focus */
 
 /* connecting (main.c) */
 int  connect_site(SITE *s);		/* 1 if connected */

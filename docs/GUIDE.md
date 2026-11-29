@@ -298,8 +298,8 @@ While a transfer runs you can also:
   you are asked as before.
 - **take files out**: in the transfers, select the ones still waiting
   (Shift+click adds or removes one, Control+click selects everything
-  from the last one clicked) and press **Del**, or right-click and
-  **Remove from the list**. They show "Removed" and are skipped, and
+  from the last one clicked, ^A all of them) and press **Del**, or
+  right-click and **Remove from the queue**. They show "Removed" and are skipped, and
   their rows go when the transfer ends. The file being transferred
   stays.
 

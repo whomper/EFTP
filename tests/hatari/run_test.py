@@ -12,7 +12,10 @@ queue. In Hatari, connected to the test server's /pub/atari:
      with Download: two rows more in Transfers while it still runs;
   4. the games row clicked in Transfers, then Del: it says Removed;
   5. at the end: zz-long.bin whole, index.html came, games didn't
-     (no GAMES folder made), no RETR of games' files.
+     (no GAMES folder made), no RETR of games' files;
+  6. STinG 1.26.zip down, the demos folder added, Esc at once: it stops
+     within seconds, nothing of demos asked for (Stop wins while files
+     are added).
 
     run_test.py WORKDIR [MACHINE]    (Xvfb, xdotool, pip install pyftpdlib)
 """
@@ -183,6 +186,32 @@ try:
     check(not any(n.upper().startswith("OIDS") for n in os.listdir(os.path.join(hd, "GAMES"))),
           "5: games didn't come (no OIDS.ZIP in C:\\GAMES)")
     check(not said("RETR /pub/atari/games/"), "5: none of games' files asked for")
+
+    # 6. Stop still wins while files are added: STinG 1.26.zip down, the
+    # demos folder added, Esc at once: the download stops in a few
+    # seconds and nothing of demos is asked for
+    sting2 = os.path.join(hd, "STING_~1.ZIP")
+    r.key(K["TAB"])                                     # Transfers to the Atari's
+    time.sleep(1 * PAUSE)
+    r.key(K["TAB"])                                     # to the server's
+    time.sleep(1 * PAUSE)
+    r.type("s")                                         # STinG 1.26.zip
+    time.sleep(1 * PAUSE)
+    r.ctrl("t")
+    check(wait_for(lambda: os.path.exists(sting2), 60), "6: STinG 1.26.zip under way")
+    time.sleep(2 * PAUSE)
+    r.type("d")                                         # demos, to its end
+    time.sleep(1 * PAUSE)
+    r.ctrl("t")
+    time.sleep(0.5 * PAUSE)
+    r.key(K["ESC"])
+    time.sleep(5 * PAUSE)
+    size = os.path.getsize(sting2)
+    time.sleep(5 * PAUSE)
+    check(os.path.getsize(sting2) == size and size < 250000,
+          "6: Esc stopped it while files were added (%d bytes, then no more)" % size)
+    check(not said("RETR /pub/atari/demos/"), "6: nothing of demos asked for")
+    r.shot("6-stopped")
 finally:
     r.stop()
     m.stop()

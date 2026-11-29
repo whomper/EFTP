@@ -735,7 +735,12 @@ static void command(short cmd)
 		break;
 	case C_HELP: help_key_pressed(); break;
 	case C_KEYS: dlg_shortcuts(); break;
-	case C_SELALL: files_select_all(side); break;
+	case C_SELALL:		/* the pane with the keyboard: the transfers too */
+		if (win_focused() == &w_queue)
+			queue_select_all();
+		else
+			files_select_all(side);
+		break;
 	case C_COPY:
 		if (side_of(win_focused()) >= 0)
 			files_copy(side_of(win_focused()));

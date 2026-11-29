@@ -14,7 +14,7 @@ This puts them back:
       OBJ's .text sections in MAP's address order, one a line (MAP a
       release's link map, ld -Map; OBJ as the map names it, build/libc.o)
 
-  linkorder.py partial ORDER OUT
+  linkorder.py partial ORDER OUT [--subalign]
       a script for ld -r (OUT) that makes one object's .text sections one
       .text section, those ORDER names first, in its order, then the rest
       (functions new since): the object keeps its place in the link, and
@@ -65,21 +65,24 @@ def script(base, out, orders, linked):
     open(out, "w").write(text.replace(line, "".join(rows)))
 
 
-def partial(order, out):
+def partial(order, out, subalign=False):
     names = [s.strip() for s in open(order) if s.strip() and not s.startswith("#")]
     # a line +N: N bytes of gap there (a function before it grew since,
     # and the ones after it go to their place modulo 256 again)
     rows = "".join("    . += %d;\n" % int(n[1:]) if n.startswith("+") else "    *(%s)\n" % n for n in names)
-    open(out, "w").write("/* made by tools/linkorder.py from %s */\nSECTIONS\n{\n  .text : {\n%s    *(.text .text.*)\n  }\n}\n"
-                         % (os.path.basename(order), rows))
+    # --subalign: the functions at their 2-byte alignment, as when they
+    # were sections of their own (the merged section would take 4, and
+    # the object start 2 bytes later than the release had it)
+    open(out, "w").write("/* made by tools/linkorder.py from %s */\nSECTIONS\n{\n  .text :%s {\n%s    *(.text .text.*)\n  }\n}\n"
+                         % (os.path.basename(order), " SUBALIGN(2)" if subalign else "", rows))
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) == 3 and a[0] == "dump":
         dump(a[1], a[2])
-    elif len(a) == 3 and a[0] == "partial":
-        partial(a[1], a[2])
+    elif len(a) in (3, 4) and a[0] == "partial":
+        partial(a[1], a[2], a[3:] == ["--subalign"])
     elif len(a) >= 5 and a[0] == "script" and "--" in a:
         k = a.index("--")
         script(a[1], a[2], a[3:k], a[k + 1:])

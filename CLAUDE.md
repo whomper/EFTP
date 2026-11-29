@@ -202,6 +202,10 @@ the ST: decided 20 Nov 2026).
 **Lifted for the FireBee packages (decided 22 Nov 2026: the other apps native on the FireBee too):** done in
 2.16. Maintenance is back since.
 
+**Lifted for work while a transfer runs (decided 29 Nov 2026):** the view (scrolling, selecting, a fault beyond
+D19), files added to the running transfer, and waiting files taken out of the queue (several rows selected, Del or
+"Remove from the queue"). For 2.19; maintenance comes back with its release.
+
 **Lifted for the room check (decided 28 Nov 2026: a download that won't fit asks, Download anyway or Cancel):**
 2.18, with the Transfers header's colour, common abd43e5, gateway/ 1.64 and LOADMAX's rebase. Maintenance is back
 since.

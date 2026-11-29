@@ -604,7 +604,8 @@ static long removable(void)
 }
 
 /* the selected rows out of the queue (during a run: "Removed", gone at
-   its end; xfer_unqueue) */
+   its end; xfer_unqueue). The menu says "Remove from the queue" (decided
+   29 Nov 2026) */
 static void remove_marked(WIN *w)
 {
 	long i;
@@ -654,7 +655,7 @@ static void rclick(WIN *w, short mx, short my)
 	if (!marked(row))
 		click(w, mx, my, 1, 0);
 	if (!show_log && removable()) {
-		lab[n] = "Remove from the list  Del";
+		lab[n] = "Remove from the queue  Del";
 		cmd[n++] = -1;
 		lab[n] = "-";
 		cmd[n++] = 0;
@@ -730,6 +731,17 @@ static int tip(WIN *w, short mx, short my, char *out, int size)
 	snprintf(out, size, "%s|%s", x->dir == XD_UP ? x->remote : x->local,
 		 x->note[0] ? x->note : x->dir == XD_UP ? "to the server" : "to this Atari");
 	return 1;
+}
+
+/* ^A with the transfers' focus: every row (decided 29 Nov 2026) */
+void queue_select_all(void)
+{
+	long i;
+	if (show_log)
+		return;
+	for (i = 0; i < xn; i++)
+		mark_set(i, 1);
+	win_redraw(&w_queue, 0);
 }
 
 void queue_init(void)
