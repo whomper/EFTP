@@ -412,17 +412,23 @@ void keys_flush(void)
 
 void ui_poll(void)
 {
+	static unsigned long waited_at;
 	short msg[8], which, wait = 0, mb, mx, my;
 	AEVENT ev;
 	/* TOS 1.04's AES, asked with no wait, gives the timer and keeps a key
 	   or a press for a later call: on an ST during a download, keys came
-	   seconds late. So with one waiting (the BIOS's buffer, the mouse's
-	   button) it is asked with 1 ms, which lets it hand them over; without,
-	   no wait, as a turn that waits lasts a tick (decided 29 Nov 2026:
-	   the window works while a transfer runs) */
+	   seconds late or not in time. So with one waiting (the BIOS's buffer,
+	   the mouse's button) it is asked with 1 ms, which lets it hand them
+	   over; an AES before 2.0 takes keys from the BIOS on its other calls
+	   too (the progress drawn), where the BIOS no longer shows them, so it
+	   is asked with 1 ms every 200 ms as well. Otherwise no wait, as a turn
+	   that waits lasts a tick (decided 29 Nov 2026: the window works while
+	   a transfer runs) */
 	vq_mouse(vdi_h, &mb, &mx, &my);
-	if (Bconstat(2) || (mb & 3))
+	if (Bconstat(2) || (mb & 3) || (aes_version() < 0x0200 && pf_ms() - waited_at >= 200)) {
 		wait = 1;
+		waited_at = pf_ms();
+	}
 	which = evnt_multi_(MU_MESAG | MU_KEYBD | MU_BUTTON | MU_TIMER, 1, 1, 1, wait, msg, &ev);
 	if (which & ~MU_TIMER)
 		handle_poll_event(which, msg, &ev);
