@@ -42,6 +42,25 @@ server.FILES["pub/atari/zz-long.bin"] = BIG
 srv, home = server.ftp_server(work)
 hd = server.drive_c(work, prg=m.prg)
 r = rig.Rig(work, m, extra=m.network())
+
+
+def held(scancode, shift=False, ctrl=False, alt=False):
+    """a key as a finger presses it, held a moment: Hatari's keypress
+    sends the press and the release back to back, and an ST busy with
+    its serial line can lose the press to the release (the IKBD's ACIA
+    overruns), which no one typing would see"""
+    mods = [k for on, k in ((ctrl, K["CTRL"]), (shift, K["SHIFT"]), (alt, K["ALT"])) if on]
+    for k in mods:
+        r.cmd("hatari-event", "keydown", str(k))
+    r.cmd("hatari-event", "keydown", str(scancode))
+    time.sleep(0.04)
+    r.cmd("hatari-event", "keyup", str(scancode))
+    for k in reversed(mods):
+        r.cmd("hatari-event", "keyup", str(k))
+    time.sleep(0.08)
+
+
+r.key = held
 fails = []
 
 SLOW = 8 if m.name in ("ST", "ST-1") else 1
