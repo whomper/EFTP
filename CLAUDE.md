@@ -52,9 +52,17 @@ These come from AERA-Atari's repo template and are the same in every app's CLAUD
   regression gate** (decided 17 Nov 2026: there are users, so every configuration is tested and no speed is
   lost; guidelines 1.2, AERA-Atari a22574e). Every code candidate, in this order:
   1. this repo's checks (`make`, `make test`, `make itest`);
-  2. the rigs on every row of `standards/TEST-MATRIX.md`'s gate table EFTP runs on, on the real TOS images and
-     NVDI (EmuTOS is no evidence for a release), each row named in the report with `describe()`, a row it
-     can't run named with why;
+  2. the rigs on the core six of `standards/TEST-MATRIX.md`'s gate (decided 30 Nov 2026; AERA-Atari cf6a516)
+     EFTP runs on, on the real TOS images and NVDI (EmuTOS is no evidence for a release), each named in the
+     report with `describe()`: `Falcon-4:256` with NVDI, `Falcon-4:16` without, `ST:mono` (TOS 1.04),
+     `TT:ttmed`, MiNT + XaAES (`common/tests/xaaes --machine tt`), with one boot NatFeats off (`nf_off_test`)
+     folded in; the sixth, the accessories' boots, is not EFTP's. The other rows run only when the change
+     touches what they test, the trigger named in the report: the FireBee stand-in when the ColdFire build
+     changes; the network paths (`net_test`, `secure_test`'s modes) when network code, `gateway/` or TLS.OVL
+     changes; ST:med, ST:low, STE and ST-1 when drawing on a 68000, memory or the start changes;
+     Falcon:65536, TT:ttlow and TT with NVDI when drawing, colours or the palette change; the 68060 and ext2
+     when 68030-specific code, the overlays, file names or file access change. Where in doubt, the row runs;
+     a row it can't run is named with why. The NVDI share (60% of the boots) still holds;
   3. the paired speed run against the last release on `Falcon-4:256` with NVDI, `Falcon-4:16` and `ST:mono`,
      the timed build at the shipped layout (`make PROFILE=20 build/prof/EFTP.PRG`, `profpad.py`): no row
      slower beyond one tick (5 ms) on any; a slower row is fixed first, and only the owner accepts one;
