@@ -62,9 +62,13 @@ These come from AERA-Atari's repo template and are the same in every app's CLAUD
      changes; ST:med, ST:low, STE and ST-1 when drawing on a 68000, memory or the start changes;
      Falcon:65536, TT:ttlow and TT with NVDI when drawing, colours or the palette change; the 68060 and ext2
      when 68030-specific code, the overlays, file names or file access change. Where in doubt, the row runs;
-     a row it can't run is named with why. The NVDI share (60% of the boots) still holds;
+     a row it can't run is named with why. A common sync alone triggers no row beyond the six (AERA-Atari
+     5a6a5ad). Each rig runs once (decided 30 Nov 2026; AERA-Atari 2bbd3ef, "How deep each rig runs"): one
+     boot a rig a configuration, a second only to confirm a failure; long rigs once, and only when their code
+     changes; nothing re-run for a commit that changes only docs or rigs. The NVDI share (60% of the boots)
+     still holds;
   3. the paired speed run against the last release on `Falcon-4:256` with NVDI, `Falcon-4:16` and `ST:mono`,
-     the timed build at the shipped layout (`make PROFILE=20 build/prof/EFTP.PRG`, `profpad.py`): no row
+     one interleaved pair on each (a second and third only for a row the first flags), the timed build at the shipped layout (`make PROFILE=20 build/prof/EFTP.PRG`, `profpad.py`): no row
      slower beyond one tick (5 ms) on any; a slower row is fixed first, and only the owner accepts one;
   4. the candidate commit and the results to the hub, which runs the family check and answers go or the
      faults it found;
