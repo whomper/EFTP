@@ -29,7 +29,7 @@ of them.
 |----------|---------------------|----------------------------|------------------------------------------|
 | `mail`   | EMail               | `emailgate.py`             | 143 IMAP, 587 SMTP, 110 POP3             |
 | `dav`    | ECal and EContact   | `ecalgate.py`              | 8180                                     |
-| `ftp`    | EFTP                | `eftpgate.py`              | 2121, and 30000-30099 for data           |
+| `ftp`    | EFTP; the Library   | `eftpgate.py`, `library.py` | 2121, and 30000-30099 for data          |
 | `web`    | EWeb                | `webgate.py`               | 8280                                     |
 | `pdf`    | EConvert and EPDF   | `pdfgate.py` and aerapdf   | 8380                                     |
 | `translate` | EMail, EWeb, EPDF | `translategate.py`        | 8480                                     |
@@ -306,14 +306,14 @@ tall, so EWeb scrolls through it without asking the Pi again; only a
 click, or scrolling past the third screen, brings a new one. The
 browser's profile, with any logins, stays in `/var/lib/webgate/browser`.
 
-Sites behind Cloudflare's check ("Just a moment...") pass with it too:
-when a site answers EWeb with the check, a script for the big browsers,
-webgate opens the page in the Gateway's browser, which passes the check, and
-EWeb gets the page it goes on to. The site's next pages go through the
-browser too, for the rest of the visit (until none has been asked for
-in 25 minutes). The pass stays in the browser: webgate never sends its
-cookies or passes itself off as the browser, so a picture the check
-refuses stays out. A check that wants a click is ticked in live view.
+Sites behind Cloudflare's check ("Just a moment...") pass with it too,
+when EWeb's View > Through the Gateway's browser is ticked: the browser
+passes the check and EWeb gets the page it goes on to. Unticked, the
+Gateway's browser is never used (decided 29 Nov 2026): the check comes to
+EWeb as it came, and EWeb says how to go through the browser. The pass
+stays in the browser: webgate never sends its cookies or passes itself
+off as the browser, so a picture the check refuses stays out. A check
+that wants a click is ticked in live view.
 
 It needs a Pi with 2 GB of memory or more (Chromium takes about 400 MB
 with one page) and installs Chromium, Xvfb and xdotool (about 600 MB).
