@@ -172,9 +172,11 @@ class FakePi(ag.Pi):
                 if check:
                     raise ag.Failed("%s failed" % " ".join(cmd))
                 return subprocess.CompletedProcess(cmd, rc, "", "")
-            made = {"jsc": "aerajsc", "pdf": "aerapdf"}.get(os.path.basename(where), "aerapens")
-            with open(os.path.join(where, made), "wb") as f:
-                f.write(b"\x7fELF\x02\x01\x01\0" + bytes(range(256)))       # a program's bytes, not text
+            made = {"jsc": ("aerajsc",), "pdf": ("aerapdf", "pdftext", "pdfedit")}.get(os.path.basename(where),
+                                                                                     ("aerapens",))
+            for m in made:
+                with open(os.path.join(where, m), "wb") as f:
+                    f.write(b"\x7fELF\x02\x01\x01\0" + bytes(range(256)))   # a program's bytes, not text
         elif c[:2] == ["python3", "-c"] and c[2].startswith("import "):
             rc = 1 if c[2][7:] in self.no_modules else 0
         if check and rc:
@@ -535,6 +537,46 @@ class DavFtpTest(Base):
         self.assertEqual(self.execstart("ecalgate"), "ExecStart=/usr/bin/python3 /opt/aera-gateway/ecalgate.py "
                                                      "--port 8181")
 
+    def test_ftp_library(self):
+        """--library DIR (decided 1 Dec 2026): eftpgate serves the Library from
+        DIR, which it may write; pdf's three programs needed; the password
+        hashed in a file, never on the command line; an update keeps it;
+        --no-library takes it away"""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("dashadmin", os.path.join(ag.HERE, "dashadmin.py"))
+        dashadmin = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dashadmin)
+        self.assertEqual(self.run_ag("install", "ftp", "--library", "/srv/library"), 1)
+        self.assertIn("install pdf", self.err)
+        self.assertIsNone(self.unit("eftpgate"))
+        for f in ("aerapdf", "pdftext", "pdfedit"):
+            self.pi.write("/opt/aera-gateway-pdf/" + f, b"\x7fELF", 0o755)
+        for bad in ("/home/pi/Library", "/", "/etc/library", "/root/x"):
+            self.assertEqual(self.run_ag("install", "ftp", "--library", bad), 2, bad)
+        self.pi.stdin = ["tea at four"]
+        self.assertEqual(self.run_ag("install", "ftp", "--library", "/srv/library", "--library-password"), 0, self.err)
+        self.assertEqual(self.execstart("eftpgate"), "ExecStart=/usr/bin/python3 /opt/aera-gateway/eftpgate.py "
+                         "--port 2121 --pasv-ports 30000-30099 --library /srv/library "
+                         "--library-password-file /etc/aera-gateway/library-password")
+        self.assertIn("ReadWritePaths=/srv/library", self.unit("eftpgate"))
+        self.assertTrue(dashadmin.check_password("tea at four", self.pi.read("/etc/aera-gateway/library-password")))
+        self.assertNotIn("tea at four", self.unit("eftpgate") + self.out + self.err)
+        self.assertIn(("chown", "-R", "eftpgate:eftpgate", self.pi.path("/srv/library")), self.pi.cmds)
+        self.assertIn("The Library is in /srv/library", self.out)
+        self.assertTrue(self.pi.exists("/opt/aera-gateway/library.py"))
+        # an update keeps it, password and all
+        self.assertEqual(self.run_ag("update"), 0, self.err)
+        self.assertIn("--library /srv/library --library-password-file", self.execstart("eftpgate"))
+        self.assertTrue(self.pi.exists("/etc/aera-gateway/library-password"))
+        # off
+        self.assertEqual(self.run_ag("install", "ftp", "--no-library"), 0, self.err)
+        self.assertNotIn("--library", self.execstart("eftpgate"))
+        self.assertNotIn("ReadWritePaths", self.unit("eftpgate"))
+        self.assertFalse(self.pi.exists("/etc/aera-gateway/library-password"))
+        for f in ("eftpgate.py", "library.py"):     # (eftpgate imports it, Library or not)
+            self.assertTrue(self.pi.exists("/opt/aera-gateway/" + f), f)
+        self.assertEqual(self.run_ag("install", "ftp", "--library-password"), 2)
+
     def test_ftp_fresh_and_firewall(self):
         self.pi.ufw = True
         self.assertEqual(self.run_ag("install", "ftp", "--allow", "192.168.1.60"), 0, self.err)
@@ -740,7 +782,8 @@ class DavFtpTest(Base):
         self.assertIn("Port:        8380", self.out)
         make = [c for c in self.pi.cmds if c[0] == "make" and os.path.basename(c[3]) == "pdf"][-1]
         self.assertFalse(make[3].startswith(os.path.dirname(ag.HERE)))      # never in the copy itself
-        self.assertTrue(self.pi.exists("/opt/aera-gateway-pdf/aerapdf"))
+        for f in ("aerapdf", "pdftext", "pdfedit"):
+            self.assertTrue(self.pi.exists("/opt/aera-gateway-pdf/" + f), f)
         self.assertTrue(self.pi.exists("/opt/aera-gateway-pdf/fonts/sans.ttf"))
         # aerapdf's translator may use translategate's local socket
         self.assertIn(("groupadd", "--system", "aera-translate"), self.pi.cmds)
@@ -930,6 +973,25 @@ class ClaudeTest(Base):
         self.assertEqual(self.run_ag("remove", "radio"), 0, self.err)
         self.assertIsNone(self.unit("radiogate"))
 
+    def test_update(self):
+        """EUpdate's updategate (decided 29 Nov 2026): GitHub for an ST, on 8680"""
+        self.pi.ufw = True
+        self.assertEqual(self.run_ag("install", "eupdate", "--allow", "192.168.1.60"), 0, self.err)
+        self.assertEqual(self.execstart("updategate"), "ExecStart=/usr/bin/python3 /opt/aera-gateway/updategate.py "
+                                                       "--port 8680 --allow 192.168.1.60")
+        unit = self.unit("updategate")
+        for want in ("User=updategate", "ProtectSystem=strict", "NoNewPrivileges=yes"):
+            self.assertIn(want, unit)
+        self.assertEqual(self.pi.rules, [("192.168.1.60", "8680")])
+        self.assertIn("Port:        8680", self.out)
+        self.assertTrue(self.pi.exists("/opt/aera-gateway/updategate.py"))
+        # settings kept, one added
+        self.assertEqual(self.run_ag("install", "update", "--host", "github.example.com"), 0, self.err)
+        self.assertEqual(self.execstart("updategate"), "ExecStart=/usr/bin/python3 /opt/aera-gateway/updategate.py "
+                                                       "--port 8680 --allow 192.168.1.60 --host github.example.com")
+        self.assertEqual(self.run_ag("remove", "update"), 0, self.err)
+        self.assertIsNone(self.unit("updategate"))
+
     def test_spotify_left_by_1_62_goes(self):
         """a Pi on 1.61 or 1.62 with spotify: an update takes it all away
         (Spotify removed, decided 28 Nov 2026); the others stay"""
@@ -1066,7 +1128,7 @@ class ClaudeTest(Base):
         # the dashboard: for the Mac or PC, so the home network, not the Atari's --allow
         self.assertEqual(self.execstart("dashgate"), "ExecStart=/usr/bin/python3 /opt/aera-gateway/dashgate.py "
                                                      "--port 8888")
-        self.assertIn("Installed: mail, dav, ftp, web, %stranslate, radio, dash, claude" %
+        self.assertIn("Installed: mail, dav, ftp, web, %stranslate, radio, update, dash, claude" %
                       ("pdf, " if os.path.isdir(os.path.join(ag.Pdf.PDF_SRC, "epdf")) else ""), self.out)
         # again, without --mail or --allow: everything kept as it is
         self.assertEqual(self.run_ag("install", "all", "--from", self.src), 0, self.err)
@@ -1078,7 +1140,7 @@ class ClaudeTest(Base):
         # install all leaves translate out on a Pi too small for its engine, and installs the others
         self.pi.write("/proc/meminfo", "MemTotal:        1948304 kB\n")
         self.assertEqual(self.run_ag("install", "all", "--allow", "192.168.1.60", "--from", self.src), 0, self.err)
-        self.assertIn("Installed: dav, ftp, web, %sradio, dash, claude" %
+        self.assertIn("Installed: dav, ftp, web, %sradio, update, dash, claude" %
                       ("pdf, " if os.path.isdir(os.path.join(ag.Pdf.PDF_SRC, "epdf")) else ""), self.out)
         self.assertIn("translate (its engine needs a Pi with 4 GB of memory or more; this one has 1902 MB)", self.out)
         self.assertIsNone(self.unit("translategate"))
