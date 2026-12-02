@@ -929,6 +929,7 @@ enum { T_TIMES, T_BEEP, T_SHORTEN, T_LOWER, T_COLOUR, T_HIDDEN, T_DIRS, T_LOG, T
 #define NTICK 12
 static short tick_box[NTICK], tick_lbl[NTICK], tick_var[NTICK], nticks;
 static short page_of[DMAX], npages, cur_page, page_tab[6], page_box;
+static short set_cancel, set_ok;	/* Settings' buttons */
 
 static TEDINFO *d_ted(const char *text, short just, short color)
 {
@@ -1025,6 +1026,7 @@ static void page_mark(short from)
 }
 
 static void page_need(short k);
+#define AIR_SKIP "184"
 
 static void show_page(short p, int draw)
 {
@@ -1045,6 +1047,13 @@ static void show_page(short p, int draw)
 	}
 	for (i = 1; i <= npages; i++)
 		((TEDINFO *)tree[page_tab[i]].ob_spec)->te_color = i == p ? 0x1071 : 0x1180;
+	if (nf_on)	/* the rigs: the guidelines' row of air (setair.c) */
+		settings_air(tree, nobj, page_of, p, page_box, set_cancel);
+	/* the call above and Gateway's 8-pixel rows (2 Dec 2026) made dialogs.o
+	   64 bytes longer before its dialog builder (d_button, d_do...), which
+	   Rename and the menus run: a jump over AIR_SKIP bytes puts the code after
+	   this back at its 2.19 place modulo 256 */
+	__asm__ volatile ("bra.w 1f\n\t.skip " AIR_SKIP "\n1:");
 	if (draw) {
 		short k;
 		for (k = 1; k <= npages; k++)
@@ -1187,8 +1196,7 @@ static void exists_pick(short btn)
 
 static short zone_btn, exists_btn;
 
-/* the dialog stays open while ticks and pages change */
-static short set_cancel, set_ok;
+/* the dialog stays open while ticks and pages change: set_cancel, set_ok above */
 
 /* an out-of-range number is refused with an alert that says what to
    type, its page shown and the field kept as typed; nothing is changed
@@ -1378,6 +1386,11 @@ static void part_secure(short x, short y)
 	   with the 16-pixel font) between them, not 3/8, so Settings keeps its
 	   16 lines (18 cost ST:mono 10 ms on opening it, 22 Nov 2026) */
 	row_gap = (short)(gl_hchar / 8);
+	/* with the 8-pixel font (ST medium) its pixel would carry the last row
+	   into the row of air above Cancel and OK (the guidelines' Settings,
+	   decided 2 Dec 2026): none there */
+	if (gl_hchar < 16)
+		row_gap = 0;
 	d_tick(x, ROW(0), "Direct connection: TLS on this Atari", T_FALCON);
 	d_tick(x + 3, ROW(1), "Check certificates on the DSP", T_DSP);
 	d_add(G_STRING, 0, 0, (long)note, x + 3, ROW(2), (short)strlen(note), 1);
@@ -1395,7 +1408,7 @@ static void part_secure(short x, short y)
 #define SW 13			/* the list's width */
 #define SX (SW + 2)		/* where the settings start */
 
-static const char *const page_names[] = { "  Transfers", "  Names", "  Look", "  Connection", "  Secure" };
+static const char *const page_names[] = { "  Transfers", "  Names", "  Look", "  Connection", "  Gateway" };
 static char page_built[6];
 
 /* page k's objects, in a box of its own right of the list (a click on a

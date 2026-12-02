@@ -244,6 +244,8 @@ void date_str(CTIME t, int wall, char *out, int size);
 void falcon_dsp_init(void);
 int  room_ask(int drive, long need_kb, long free_kb);	/* roomask.c: 1 download anyway */
 const char *rcwd(void);		/* roomask.c: the server pane's folder, during a run too */
+/* setair.c: Settings' page p told to the rigs (the log), its objects in the row of air or out of its area */
+void settings_air(const OBJECT *t, short nobj, const short *page_of, short p, short area, short cancel);
 int  falcon_mode_set(int on);	/* main.c: 0 and an alert when it can't be */
 const char *falcon_dsp_state(void);	/* "DSP" or "68030" */
 

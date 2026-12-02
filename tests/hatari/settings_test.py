@@ -7,7 +7,7 @@ type, and changes nothing silently (D30, DECISIONS-2026-11-09):
   1. Connection, the timeout 5 (10 to 600), OK: an alert; its OK leaves
      Settings open with the field as typed;
   2. the timeout 61, OK: Settings closes (the cursor back in the refused field);
-  3. Secure, the gateway's port 0 (1 to 65535), OK: an alert, Settings open;
+  3. Gateway, the gateway's port 0 (1 to 65535), OK: an alert, Settings open;
   4. the port 2122, OK: Settings closes;
   5. Connection, Shift+Tab from the timeout to the time zone's button, Space:
      the list of time zones (its labels from the heap, since 2.16: b39c889),

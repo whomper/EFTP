@@ -87,7 +87,7 @@ Falcon, TT:  Atari (EFTP + TLS.OVL: TLS 1.2, RSA on the DSP) -------------------
 ```
 
 SFTP always goes through the Pi, from a Falcon too, and so does FTPS without a Direct connection. EFTP
-picks the way from the site's **Protocol** (**Options > Sites**) and **Options > Settings > Secure**.
+picks the way from the site's **Protocol** (**Options > Sites**) and **Options > Settings > Gateway**.
 
 - **Through the Pi.** `gateway/eftpgate.py` is an FTP server for the Atari that speaks FTPS (Python's
   ftplib, resuming the TLS session on every data connection) or SFTP (paramiko) to the server named
@@ -109,7 +109,7 @@ The Pi's setup, step by step, and the Delay, TCP window and `FOLDRxxx` advice ar
 
 ![The Site Manager, on an SFTP site that goes through the Pi gateway](sites.png)
 
-![Settings: a sidebar of parts, here Secure: a Direct connection and the Pi gateway](settings.png)
+![Settings: a sidebar of parts, here Gateway: a Direct connection and the Gateway](settings.png)
 
 ## How EFTP speaks FTP
 
@@ -206,6 +206,7 @@ python3 tests/hatari/disk_audit.py /tmp/eftp-disk Falcon          # disk access 
 python3 tests/hatari/clock_test.py /tmp/eftp-clock Falcon         # times right on a fast 200 Hz clock
 python3 tests/hatari/font_test.py /tmp/eftp-font Falcon:16         # a GDOS font chosen, kept, drawn
 python3 tests/hatari/field_test.py /tmp/eftp-field Falcon         # fields hold more than they show
+python3 tests/hatari/settings_air_test.py /tmp/eftp-air ST:med  # Settings: a row of air above OK, page switches clean
 python3 tests/hatari/speed.py /tmp/eftp-speed ST:mono             # each action's longest stretch
 python3 tests/hatari/screenshots.py /tmp/eftp-shots               # the pictures in docs/
 python3 tests/hatari/firebee_test.py /tmp/eftp-fb FireBee:256      # each package's EFTP.PRG names the other

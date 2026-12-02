@@ -3,7 +3,7 @@
 # Copyright (C) 2026 AERA | Erez Yaary
 """The pictures in docs/: EFTP.PRG on a Falcon in 640x480 with 256
 colours (a folder coming down, one going up, one file on its way), the
-Site Manager on an SFTP site, Settings > Secure, and the same program on
+Site Manager on an SFTP site, Settings > Gateway, and the same program on
 a 1 MB ST with a monochrome monitor.
 
     screenshots.py WORKDIR     (Xvfb, xdotool, pip install pyftpdlib)
@@ -85,7 +85,7 @@ try:
     time.sleep(25)
     r.key(0x33, ctrl=True)                     # Settings (^,: Options' second entry is Sites since 2.5)
     time.sleep(2)
-    r.click(140, 321)                          # the Secure part
+    r.click(140, 321)                          # the Gateway part
     r.move(600, 450)
     time.sleep(1.5)
     keep(r, "settings", "settings.png")

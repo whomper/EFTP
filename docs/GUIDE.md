@@ -208,7 +208,7 @@ Falcon, TT:  Falcon (EFTP.PRG, TLS 1.2, RSA on the DSP) ------------------------
   mode), permissions.
 - **A Direct connection.** On a TT or Falcon EFTP speaks FTPS itself,
   TLS 1.2 with BearSSL, as EMail and ECal do. Switch it on with
-  **Options > Direct connection** or in Settings > Secure. It
+  **Options > Direct connection** or in Settings > Gateway. It
   needs a 68020 or better (a TT, a Falcon or a FireBee), and `TLS.OVL` and
   `CACERT.PEM` next to `EFTP.PRG`, with `ROOTS.DAT` to start faster;
   EFTP loads `TLS.OVL` as you switch it on, and says so at once if it
@@ -258,7 +258,7 @@ is ~/AERA-Gateway/gateway/aera-gateway.) To update it later:
 `~/AERA-Gateway/update-pi.sh`. To see that it runs: `aera-gateway
 status`.
 
-Then in EFTP: Options > Settings > Secure, Through the Gateway: the
+Then in EFTP: Options > Settings > Gateway, Through the Gateway: the
 Raspberry Pi's address (PI_IP), port 2121. AERA-Gateway's README has the Gateway's
 options and what to do when something doesn't work.
 
@@ -453,7 +453,7 @@ Options > Settings (^,), in five parts:
   often to keep the line open, and a log (`EFTP.LOG`, with the
   passwords left out; at quit it names the four longest waits, for the
   author)
-- **Secure**: a Direct connection (TLS on this Atari) and the DSP, and
+- **Gateway**: a Direct connection (TLS on this Atari) and the DSP, and
   the Gateway's address and port (2121) for SFTP, and for FTPS
   without a Direct connection
 
@@ -468,7 +468,7 @@ letters, set HEBFONT= in EFTP.INF: 1 for fonts with ISO-8859-8
 Hebrew, 2 for DOS 862, 0 for the Atari's own places.
 
 **Options > Direct connection** switches it on and off, the
-same as the tick in Settings > Secure, and **Options > Write a log**
+same as the tick in Settings > Gateway, and **Options > Write a log**
 the log, the same as the tick in Settings > Connection.
 
 F10 switches to the Israeli keyboard for typing Hebrew names, in a
@@ -543,7 +543,7 @@ Undo or the Stop button stops it.
   was free: load fewer accessories, or add memory.
 - **"... needs the Gateway"** or **"FTPS needs a Direct
   connection or the Gateway"**: the site is FTPS or SFTP;
-  set up the Gateway (Settings > Secure), or switch on a Direct
+  set up the Gateway (Settings > Gateway), or switch on a Direct
   connection for FTPS.
 - **"TLS.OVL is missing"**, **"damaged"** or **"doesn't suit this
   program"**: copy `TLS.OVL` from the package for your Atari next to `EFTP.PRG`.

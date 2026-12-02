@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,airpad_str -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -53,7 +53,7 @@ CORE    := util charset conn ftp xfer store futil bidi secret ctime tz ovl
 # actions don't use, so it moves none of theirs (room.c in CORE's place moved
 # the UI's code by 700 bytes; a file's start in the folder of 400 575 -> 600
 # ms on the Falcons, 28 Nov 2026)
-LAST    := room room_tos roomask
+LAST    := room room_tos roomask setair airpad
 ATARI   := libcpad libc atpad tos plat_tos net_tos sting gem tls_ovl crash bigbuf
 UI      := uipad main draw win files queue queuepad dialogs popup font fontsel about theme colours dsp_ovl help av alert dialog field mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
 
@@ -184,6 +184,14 @@ $(OBJDIR)/offpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # 2.17 place modulo 256, as the speed rig measured it (202 with common
 # 7029ef0; 64 with abd43e5, whose growth put queue.o itself 650 higher)
 QUEUEPAD := 122
+# after setair.o, the last object (Settings' row of air, decided 2 Dec
+# 2026): the read-only data, the data and the BSS after the code at their
+# 2.19 places modulo 256, as the code is (dialogs.c's AIR_SKIP); without
+# it they came 0x2b0 later, and ST:mono's line scrolled 75 -> 85 ms
+AIRPAD := 364
+AIRPAD_STR := 226
+$(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+	$(CC) -m68000 -DPAD_NAME=airpad -DPAD_TEXT=$(AIRPAD) -DPAD_STR=$(AIRPAD_STR) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=queuepad -DPAD_TEXT=$(QUEUEPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/%.o: src/%.c $(HDRS) | $(OBJDIR)
