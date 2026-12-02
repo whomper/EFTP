@@ -425,6 +425,21 @@ class LibraryTest(unittest.TestCase):
         for x in (right, right[:4], right[4:], wrong, "d\u00e9j\u00e0", "not-the-one", "password=", "*not*"):
             self.assertNotIn(x, log)
 
+    def test_the_longest_password_in_two_pieces(self):
+        """a password of 384 bytes is 512 Base64 characters: sent as 480 and
+        32 (EFTP's review), the pieces joined"""
+        import base64
+        secret = "Zq9" * 128
+        self.put("Long.pdf", pdf("plan", extra="LOCKED: %s\n" % secret))
+        self.lib.scan()
+        f = self.ftp()
+        f.sendcmd("SITE VARIANT pages=mono")
+        b64 = base64.b64encode(secret.encode()).decode()
+        self.assertEqual(len(b64), 512)
+        self.assertEqual(f.sendcmd("SITE VARIANT password=" + b64[:480]), "200 variant set")
+        self.assertEqual(f.sendcmd("SITE VARIANT password=" + b64[480:]), "200 variant set")
+        self.assertTrue(self.ask(f, "SITE PREPARE /Long.pdf")[1].startswith("200 ready"))
+
     def test_a_protected_variant_left_unsent_is_removed(self):
         """a protected master's variant prepared and never sent goes with
         the session"""
