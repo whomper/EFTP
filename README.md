@@ -9,16 +9,16 @@ larger, with about 350 KB free (a 1 MB ST with STinG will do), and STinG, STiK, 
 
 **Highlights**
 
-- **Two panes:** this Atari on the left, the server on the right, the transfers below.
-- **Drag and drop** across, double-click, or Upload and Download in the toolbar.
+- **Two panes:** this Atari on the left, the server on the right, the transfers below; drag files across.
+- **Keep working while it copies:** browse both panes, add files to the running transfer, take waiting ones out.
 - **Whole folders both ways**, listed in full before the first file goes.
-- **A transfer queue** with the speed and the time left, and why a file failed.
-- **Resume:** Stop and Retry go on where a file stopped; a dropped line reconnects.
+- **A transfer queue** with the speed and the time left; Stop and Retry resume where a file stopped.
 - **Names TOS can take:** long names come down as 8+3; dates kept; text by its extension.
-- **FTPS and SFTP:** through AERA-Gateway from any Atari, or FTPS by a TT or Falcon itself.
+- **FTPS and SFTP:** through AERA-Gateway from any Atari, or FTPS by a TT, Falcon or FireBee itself.
+- **The FireBee:** a package of its own, built for its ColdFire.
 - **A Site Manager** with encrypted passwords, and Quick connect for the others.
 - **File management on both sides:** new folder, rename, delete, permissions on the server.
-- **Small:** one program for every Atari, about 260 KB, that runs on a 1 MB ST with STinG.
+- **Small:** one program for every Atari, about 290 KB, that runs on a 1 MB ST with STinG.
 
 ![EFTP on a Falcon in 640x480 with 256 colours: the Atari's files on the left, the server's on the right, the transfers below](docs/screenshot.png)
 
@@ -48,7 +48,7 @@ Under TOS use `FOLDR100.PRG` ([why](docs/GUIDE.md#what-you-need)); set STinG's D
 Plain FTP goes straight from the Atari to the server. For FTPS and SFTP, EFTP can go through
 [AERA-Gateway](https://github.com/whomper/AERA-Gateway), the family's Gateway on a Raspberry Pi on
 your home network: the Atari speaks plain FTP to the Gateway, and the Gateway speaks FTPS or SFTP to
-the server. It is optional for FTPS on a TT or Falcon, which can make the connection itself (a Direct
+the server. It is optional for FTPS on a TT, Falcon or FireBee, which can make the connection itself (a Direct
 connection); an ST, and SFTP from any Atari, need it. How to set it up is in the
 [Gateway's README](https://github.com/whomper/AERA-Gateway#readme).
 
