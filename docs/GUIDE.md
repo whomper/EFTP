@@ -439,23 +439,29 @@ answers in black, errors in red. ^L again shows the transfers.
 
 ## Settings
 
-Options > Settings (^,), in five parts:
+Options > Settings (^,), in five parts. What each setting does is here;
+Settings itself holds only the settings.
 
 - **Transfers**: a file that is already there, keeping dates, a bell
   when a transfer of more than half a minute ends, the extensions sent
-  as text
-- **Names**: shortening long names to 8+3, lower-case names going up
-- **Look**: colours (on screens with 16 colours or more: the selection,
-  the folders, the progress), hidden files, folders above files.
-  Dialogs and buttons are in 3D wherever the AES draws 3D (TOS 4,
+  as text (their line ends converted)
+- **Names**: *Shorten long names to 8+3* is for TOS, which takes only
+  such names: SCREENSHOT-1.PNG comes down as SCREEN~1.PNG. Switch it
+  off with MiNT or MagiC and long names. *Lower-case names going up*:
+  README.TXT goes to the server as readme.txt
+- **Look**: *Use colours*, on screens with 16 colours or more, for the
+  selection, the folders and the progress; hidden files; folders above
+  files. Dialogs and buttons are in 3D wherever the AES draws 3D (TOS 4,
   MagiC, N.AES, XaAES), as every other program's are
-- **Connection**: the time zone, how long to wait for the server, how
-  often to keep the line open, and a log (`EFTP.LOG`, with the
-  passwords left out; at quit it names the four longest waits, for the
-  author)
-- **Gateway**: a Direct connection (TLS on this Atari) and the DSP, and
-  the Gateway's address and port (2121) for SFTP, and for FTPS
-  without a Direct connection
+- **Connection**: the time zone, how long to wait for the server (10
+  to 600 seconds), and how often to keep the line open
+- **Gateway**: *Direct connection: TLS on this Atari (68020 or better)*
+  makes the FTPS connection on a TT, Falcon or FireBee itself; it needs
+  TLS.OVL and CACERT.PEM beside EFTP.PRG. *Check certificates on the
+  DSP* lets a Falcon's DSP do that part of the work. *Through the
+  Gateway*: the Gateway's address and port (2121). SFTP always goes
+  through the Gateway, and FTPS too without a Direct connection; on the
+  Gateway, `aera-gateway install ftp` sets it up
 
 Options > Font picks the font for the lists in the family's Font
 dialog: the font families on the left, the chosen one's styles and
@@ -468,8 +474,9 @@ letters, set HEBFONT= in EFTP.INF: 1 for fonts with ISO-8859-8
 Hebrew, 2 for DOS 862, 0 for the Atari's own places.
 
 **Options > Direct connection** switches it on and off, the
-same as the tick in Settings > Gateway, and **Options > Write a log**
-the log, the same as the tick in Settings > Connection.
+same as the tick in Settings > Gateway. **Options > Write a log**
+switches the log on and off (`EFTP.LOG` beside EFTP.PRG, with the
+passwords left out; at quit it names the four longest waits).
 
 F10 switches to the Israeli keyboard for typing Hebrew names, in a
 dialog too; while it is on, the letters ayin and bet show at the right

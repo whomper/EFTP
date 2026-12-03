@@ -189,7 +189,7 @@ QUEUEPAD := 122
 # 2.19 places modulo 256, as the code is (dialogs.c's AIR_SKIP); without
 # it they came 0x2b0 later, and ST:mono's line scrolled 75 -> 85 ms
 AIRPAD := 364
-AIRPAD_STR := 226
+AIRPAD_STR := 68
 $(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=airpad -DPAD_TEXT=$(AIRPAD) -DPAD_STR=$(AIRPAD_STR) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)

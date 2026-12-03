@@ -1026,7 +1026,7 @@ static void page_mark(short from)
 }
 
 static void page_need(short k);
-#define AIR_SKIP "184"
+#define AIR_SKIP "268"
 
 static void show_page(short p, int draw)
 {
@@ -1049,10 +1049,11 @@ static void show_page(short p, int draw)
 		((TEDINFO *)tree[page_tab[i]].ob_spec)->te_color = i == p ? 0x1071 : 0x1180;
 	if (nf_on)	/* the rigs: the guidelines' row of air (setair.c) */
 		settings_air(tree, nobj, page_of, p, page_box, set_cancel);
-	/* the call above and Gateway's 8-pixel rows (2 Dec 2026) made dialogs.o
-	   64 bytes longer before its dialog builder (d_button, d_do...), which
-	   Rename and the menus run: a jump over AIR_SKIP bytes puts the code after
-	   this back at its 2.19 place modulo 256 */
+	/* the call above (2 Dec 2026) and the pages without headings or
+	   explanations (3 Dec 2026) changed dialogs.o's length before its dialog
+	   builder (d_button, d_do...), which Rename and the menus run: a jump
+	   over AIR_SKIP bytes puts the code after this back at its 2.20 place
+	   modulo 256 */
 	__asm__ volatile ("bra.w 1f\n\t.skip " AIR_SKIP "\n1:");
 	if (draw) {
 		short k;
@@ -1343,20 +1344,15 @@ static void part_names(short x, short y)
 {
 	rows_at(y);
 	d_tick(x, ROW(0), "Shorten long names to 8+3", T_SHORTEN);
-	d_add(G_STRING, 0, 0, (long)"for TOS: SCREENSHOT-1.PNG -> SCREEN~1.PNG", x + 3, ROW(1), 38, 1);
-	d_add(G_STRING, 0, 0, (long)"(off with MiNT or MagiC and long names)", x + 3, ROW(2), 38, 1);
-	d_tick(x, ROW(3), "Lower-case names going up", T_LOWER);
-	d_add(G_STRING, 0, 0, (long)"README.TXT -> readme.txt", x + 3, ROW(4), 24, 1);
+	d_tick(x, ROW(1), "Lower-case names going up", T_LOWER);
 }
 
 static void part_look(short x, short y)
 {
 	rows_at(y);
 	d_tick(x, ROW(0), "Use colours", T_COLOUR);
-	d_add(G_STRING, 0, 0, (long)"on screens with 16 colours or more:", x + 3, ROW(1), 35, 1);
-	d_add(G_STRING, 0, 0, (long)"selection, folders, progress", x + 3, ROW(2), 28, 1);
-	d_tick(x, ROW(3), "Show hidden files", T_HIDDEN);
-	d_tick(x, ROW(4), "Folders above files", T_DIRS);
+	d_tick(x, ROW(1), "Show hidden files", T_HIDDEN);
+	d_tick(x, ROW(2), "Folders above files", T_DIRS);
 }
 
 static void part_connection(short x, short y)
@@ -1371,38 +1367,25 @@ static void part_connection(short x, short y)
 	d_add(G_STRING, 0, 0, (long)"Keep the line open, every", x, ROW(2), 25, 1);
 	d_field(x + FX, ROW(2), s_keep, 3, '9');
 	d_add(G_STRING, 0, 0, (long)"s", x + FX + 4, ROW(2), 1, 1);
-	d_tick(x, ROW(3), "Write a log (EFTP.LOG)", T_LOG);
 }
 
 /* FTPS and SFTP, as EMail's and ECal's Connection: TLS on the Atari, or
    the Gateway (the user sees "Gateway", never "Pi": the guidelines, 7.3) */
 static void part_secure(short x, short y)
 {
-	int can = get_cookie(0x5F435055L) >= 20;	/* _CPU */
-	const char *note = can ? "Needs TLS.OVL and CACERT.PEM beside it" :
-			   "Needs a 68020 or better (TT, Falcon)";
 	rows_at(y);
-	/* eight rows in the others' height: a gap of an eighth of a line (2 pixels
-	   with the 16-pixel font) between them, not 3/8, so Settings keeps its
-	   16 lines (18 cost ST:mono 10 ms on opening it, 22 Nov 2026) */
-	row_gap = (short)(gl_hchar / 8);
-	/* with the 8-pixel font (ST medium) its pixel would carry the last row
-	   into the row of air above Cancel and OK (the guidelines' Settings,
-	   decided 2 Dec 2026): none there */
-	if (gl_hchar < 16)
-		row_gap = 0;
+	/* the standard tick's words (the guidelines' Settings): wider than the
+	   page, so they go on to a second line under the tick's label */
 	d_tick(x, ROW(0), "Direct connection: TLS on this Atari", T_FALCON);
-	d_tick(x + 3, ROW(1), "Check certificates on the DSP", T_DSP);
-	d_add(G_STRING, 0, 0, (long)note, x + 3, ROW(2), (short)strlen(note), 1);
-	/* "Through the Gateway" on a line of its own, the address and port
-	   below it (the words decided 22 Nov 2026; the guidelines, 7.3) */
-	d_add(G_STRING, 0, 0, (long)"Through the Gateway", x, ROW(3), 19, 1);
-	framed(d_long(x + 3, ROW(4), s_gate, 18, (short)sizeof(s_gate) - 1));
-	d_add(G_STRING, 0, 0, (long)"Port", x + 23, ROW(4), 4, 1);
-	f_gport = d_field(x + 28, ROW(4), s_gport, 5, '9');
-	d_add(G_STRING, 0, 0, (long)"SFTP goes through the Gateway,", x + 3, ROW(5), 30, 1);
-	d_add(G_STRING, 0, 0, (long)"FTPS too without a Direct connection.", x + 3, ROW(6), 37, 1);
-	d_add(G_STRING, 0, 0, (long)"On the Gateway: aera-gateway install ftp", x, ROW(7), 40, 1);
+	d_add(G_STRING, 0, 0, (long)"(68020 or better)", x + 3, ROW(1), 17, 1);
+	d_tick(x + 3, ROW(2), "Check certificates on the DSP", T_DSP);
+	/* "Through the Gateway:" on a line of its own, Address and Port below it
+	   (the words decided 22 Nov 2026; the guidelines, 7.3) */
+	d_add(G_STRING, 0, 0, (long)"Through the Gateway:", x, ROW(3), 20, 1);
+	d_add(G_STRING, 0, 0, (long)"Address", x + 3, ROW(4), 7, 1);
+	framed(d_long(x + 11, ROW(4), s_gate, 18, (short)sizeof(s_gate) - 1));
+	d_add(G_STRING, 0, 0, (long)"Port", x + 30, ROW(4), 4, 1);
+	f_gport = d_field(x + 35, ROW(4), s_gport, 5, '9');
 }
 
 #define SW 13			/* the list's width */
@@ -1418,18 +1401,18 @@ static short page_add(short k)
 	short pg, from = nobj;
 	adding_page = k;
 	pg = d_add(G_IBOX, 0, 0, 0, SX - 1, 1, 43, 15);
-	d_add(G_STRING, 0, 0, (long)(page_names[k - 1] + 2), SX, 2, (short)strlen(page_names[k - 1] + 2), 1);
-	d_add(G_BOX, 0, 0, 0x00001171L, SX, (short)(3 | (2 << 8)), 40, (short)(0 | (1 << 8)));
+	/* no heading and no line over the page: the list's black bar names it
+	   (the guidelines' Settings, decided 3 Dec 2026); the page from row 2 */
 	if (k == 1)
-		part_transfers(SX, 4);
+		part_transfers(SX, 2);
 	else if (k == 2)
-		part_names(SX, 4);
+		part_names(SX, 2);
 	else if (k == 3)
-		part_look(SX, 4);
+		part_look(SX, 2);
 	else if (k == 4)
-		part_connection(SX, 4);
+		part_connection(SX, 2);
 	else
-		part_secure(SX, 4);
+		part_secure(SX, 2);
 	d_nest(pg);
 	page_mark(from);
 	adding_page = 0;
