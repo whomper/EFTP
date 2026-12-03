@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../src/ftp.h"
+#include "ftp.h"
 #include "../../src/xfer.h"
 #include "../../src/store.h"
 #include "util.h"

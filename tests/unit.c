@@ -10,7 +10,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include "../src/ftp.h"
+#include "ftp.h"
 #include "../src/xfer.h"
 #include "../src/store.h"
 

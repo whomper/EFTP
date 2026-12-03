@@ -147,11 +147,13 @@ with the evidence.
   guidelines 2.1, AERA-Atari 042fc11), so EFTP on a 1 MB ST runs alone: since 2.18 LOADMAX is ST-1's block for it
   (844,338) less the basepage and 256 KB of working memory; `make cftest` runs the FireBee build's core under qemu.
 - **The speed rig's layout** (2.18): the Makefile's pads (HOTPAD, OFFPAD, LIBCPAD, ATPAD, UIPAD, QUEUEPAD,
-  XFERPAD, FILESPAD, WINPAD, AIRPAD), dialogs.c's jump over AIR_SKIP bytes in show_page, and
+  XFERPAD, FILESPAD, WINPAD, FIELDPAD, AIRPAD), dialogs.c's jump over AIR_SKIP bytes in show_page, and
   `tools/linkorder.py` (libc.o in 2.17's order, `tools/libc.o.order`) keep the code where 2.17 was measured. New code
   goes in the Makefile's LAST, linked after everything; after a common sync, the pads are worked out again from the
-  link map against the last release's, and the pairs run. linkorder.py's dump and partial are in common since 9baded8
-  (common/tools/linkorder.py): at the next common sync the Makefile calls that one and tools/linkorder.py goes.
+  link map against the last release's, and the pairs run. common/tools/linkorder.py (9baded8) has dump and partial
+  but not EFTP's --subalign and script, which the Makefile uses: tools/linkorder.py stays until common has them.
+- EFTP's FTP client is common's (`common/src/ftp.c`, since the common sync of 3 Dec 2026): a change to it goes to the
+  AERA Orchestrator as a patch against common, with its case in `common/tests/ftp`.
 - One `EFTP.PRG` for every Atari (guidelines 7.4): the TLS of a Direct
   connection (the user never sees "Falcon mode"; the INF keeps `FALCON=`)
   is the family's `TLS.OVL`, which a TT or Falcon loads when needed. It

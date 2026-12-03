@@ -12,7 +12,7 @@
 #include "tos.h"
 #include "gem.h"
 #include "../src/store.h"
-#include "../src/ftp.h"
+#include "ftp.h"
 #include "../src/xfer.h"
 
 typedef struct { short x, y, w, h; } GRECT;
