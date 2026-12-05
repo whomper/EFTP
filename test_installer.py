@@ -32,6 +32,7 @@ class FakePi(ag.Pi):
     def __init__(self, root):
         super().__init__(root)
         self.cmds = []
+        self.debs = set()           # Debian packages installed (dpkg -s)
         self.users = set()
         self.active = set()
         self.ports = set()
@@ -145,6 +146,10 @@ class FakePi(ag.Pi):
             self.groups.add(c[-1])
         elif c[:2] == ["uname", "-m"]:
             text = self.arch + "\n"
+        elif c[:2] == ["dpkg", "-s"]:
+            rc = 0 if c[2] in self.debs else 1
+        elif c[:2] == ["apt-get", "install"]:
+            self.debs.update(x for x in c[2:] if not x.startswith("-"))
         elif c[:2] == ["hostname", "-I"]:
             text = "192.168.1.50 fd00::10\n"
         elif c == ["hostname"]:
@@ -618,7 +623,7 @@ class DavFtpTest(Base):
         conf = self.pi.read("/etc/samba/smb.conf")
         self.assertTrue(conf.startswith(ag.Ftp.SMB_MARK))
         for line in ("[Library]", "path = /srv/library", "read only = no", "guest only = yes",
-                     "force user = aera-library", "server min protocol = SMB2", "bind interfaces only = yes",
+                     "force user = aera-library", "server min protocol = SMB2", "hosts deny = ALL",
                      "hosts allow = 127. 10. 172.16.0.0/255.240.0.0 192.168.", "veto files = /.aera/",
                      "load printers = no", "disable netbios = yes"):
             self.assertIn(line, conf)
@@ -629,6 +634,17 @@ class DavFtpTest(Base):
         self.assertIn(("chown", "-R", "aera-library:aera-library", self.pi.path("/srv/library")), self.pi.cmds)
         self.assertNotIn(("chown", "-R", "eftpgate:eftpgate", self.pi.path("/srv/library")), self.pi.cmds)
         self.assertIn(("systemctl", "restart", "smbd.service"), self.pi.cmds)
+        # a restart needs no step by hand (the share lost at each restart, 4 Dec 2026: smbd bound to
+        # wlan0 alone had started before Wi-Fi had its address): every address, a late one too, the
+        # home network's by hosts allow; smbd after the network, and started again should it fail
+        self.assertNotIn("bind interfaces only", conf)
+        self.assertNotIn("interfaces =", conf)
+        dropin = self.pi.read("/etc/systemd/system/smbd.service.d/aera-library.conf")
+        for line in ("Wants=network-online.target", "After=network-online.target", "Restart=on-failure",
+                     "RestartSec=5"):
+            self.assertIn(line + "\n", dropin)
+        self.assertLess(self.pi.cmds.index(("systemctl", "daemon-reload")),
+                        self.pi.cmds.index(("systemctl", "restart", "smbd.service")))
         self.assertIn("UMask=0002", self.unit("eftpgate"))
         self.assertIn(("192.168.0.0/16", "445"), self.pi.rules)            # (the home network, not --allow)
         self.assertIn("anyone on the home", self.out)
@@ -638,12 +654,14 @@ class DavFtpTest(Base):
         self.assertEqual(self.run_ag("update"), 0, self.err)
         self.assertTrue(self.pi.read("/etc/samba/smb.conf").startswith(ag.Ftp.SMB_MARK))
         self.assertIn(("systemctl", "restart", "smbd.service"), self.pi.cmds)
+        self.assertTrue(self.pi.exists("/etc/systemd/system/smbd.service.d/aera-library.conf"))
         # off: Samba's own settings back, and Samba, which came with the share, stopped
         self.pi.cmds.clear()
         self.assertEqual(self.run_ag("install", "ftp", "--no-share"), 0, self.err)
         self.assertEqual(self.pi.read("/etc/samba/smb.conf"), "[global]\n   workgroup = MINE\n")
         self.assertIn(("systemctl", "disable", "--now", "smbd.service"), self.pi.cmds)
         self.assertFalse(self.pi.exists("/etc/samba/smb.conf.before-aera"))
+        self.assertFalse(self.pi.exists("/etc/systemd/system/smbd.service.d/aera-library.conf"))
         self.assertIn("--library /srv/library", self.execstart("eftpgate"))
         self.assertIn(("chown", "-R", "eftpgate:eftpgate", self.pi.path("/srv/library")), self.pi.cmds)
         # on again, then remove ftp: off, and with no settings of Samba's own, Samba stopped
@@ -893,6 +911,48 @@ class DavFtpTest(Base):
         self.assertEqual(self.run_ag("remove", "pdf"), 0, self.err)
         self.assertIsNone(self.unit("pdfgate"))
         self.assertFalse(self.pi.exists("/opt/aera-gateway-pdf"))
+
+    def test_pdf_word(self):
+        """install pdf brings LibreOffice and the fonts Word's documents are
+        laid out in, and aera-word's two sockets, sandboxed (decided 3 Dec
+        2026); --no-word takes them off, kept on update, and --word puts
+        them back; remove pdf takes the units, not the packages"""
+        self.assertEqual(self.run_ag("install", "pdf"), 0, self.err)
+        self.assertEqual(self.run_ag("install", "ftp", "--library", "/srv/library"), 0, self.err)
+        apt = [c for c in self.pi.cmds if c[:2] == ("apt-get", "install") and "--no-install-recommends" in c][-1]
+        self.assertEqual(apt[-4:], ag.WORD_PACKAGES)
+        for name, bg in (("aera-word", False), ("aera-word-bg", True)):
+            sock = self.pi.read("/etc/systemd/system/%s.socket" % name)
+            self.assertIn("ListenStream=/run/%s.sock\n" % name, sock)
+            self.assertIn("SocketGroup=aera-word-users\nSocketMode=0660", sock)
+            self.assertIn("RemoveOnStop=yes\n", sock)
+            svc = self.pi.read("/etc/systemd/system/%s@.service" % name)
+            for want in ("ExecStart=/usr/bin/python3 /opt/aera-gateway/wordconv.py", "DynamicUser=yes",
+                         "User=aera-wordconv", "PrivateNetwork=yes", "ProtectSystem=strict", "ProtectHome=yes",
+                         "MemoryMax=768M", "RuntimeMaxSec=150"):
+                self.assertIn(want + "\n", svc)
+            self.assertEqual("Nice=19" in svc, bg)
+            self.assertEqual("IOSchedulingClass=idle" in svc, bg)
+        self.assertTrue(self.pi.exists("/opt/aera-gateway/wordconv.py"))
+        self.assertTrue(self.pi.exists("/opt/aera-gateway/word.py"))
+        for user in ("pdfgate", "eftpgate"):
+            self.assertIn(("usermod", "-a", "-G", "aera-word-users", user), self.pi.cmds)
+        self.assertNotIn("--no-word", self.execstart("pdfgate"))
+        # --no-word: the units off, and kept so by an update
+        self.assertEqual(self.run_ag("install", "pdf", "--no-word"), 0, self.err)
+        self.assertFalse(self.pi.exists("/etc/systemd/system/aera-word.socket"))
+        self.assertTrue(self.execstart("pdfgate").endswith(" --no-word"))
+        n = len([c for c in self.pi.cmds if c[:2] == ("apt-get", "install")])
+        self.assertEqual(self.run_ag("install", "pdf"), 0, self.err)
+        self.assertTrue(self.execstart("pdfgate").endswith(" --no-word"))
+        self.assertFalse(self.pi.exists("/etc/systemd/system/aera-word.socket"))
+        self.assertEqual(len([c for c in self.pi.cmds if c[:2] == ("apt-get", "install")]), n)
+        self.assertEqual(self.run_ag("install", "pdf", "--word"), 0, self.err)
+        self.assertTrue(self.pi.exists("/etc/systemd/system/aera-word-bg.socket"))
+        self.assertNotIn("--no-word", self.execstart("pdfgate"))
+        self.assertEqual(self.run_ag("remove", "pdf"), 0, self.err)
+        self.assertFalse(self.pi.exists("/etc/systemd/system/aera-word.socket"))
+        self.assertFalse(self.pi.exists("/etc/systemd/system/aera-word-bg@.service"))
 
     @unittest.skipUnless(os.path.isdir(os.path.join(ag.Pdf.PDF_SRC, "epdf")),
                          "needs AERA-Gateway's pdf/ (an app's copy of gateway/ has none)")
