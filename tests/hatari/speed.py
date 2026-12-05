@@ -90,6 +90,9 @@ elif m.screen in ("16", "256", "ttmed"):
     CONNECT, ROW0, SITES = (50, 73), 131, 129
 else:
     sys.exit("speed.py: %s's %s screen isn't one this rig knows" % (m.name, m.screen))
+# the window's down arrow and its track above it (the server pane's scroll bar)
+ARROWS = {"mono": ((631, 368), (631, 340)), "16": ((627, 444), (627, 420)),
+          "256": ((627, 444), (627, 420)), "ttmed": ((627, 444), (627, 420))}.get(m.screen)
 SITE1 = (CONNECT[0] + 10, CONNECT[1] + 19)
 LOCAL_X, REMOTE_X = 60, 400
 SLOW = 3 if ST else 1
@@ -372,6 +375,33 @@ try:
         must(lambda: os.path.exists(big) and os.path.getsize(big) == size, 120 * SLOW, "the download of zbig.bin")
     measure("a download, %d KB: its progress" % (size // 1000), 100, download, quiet=3, most=200)
     r.shot("9-downloaded")
+
+    # the window's own arrows (the server pane's scroll bar, the AES's
+    # WM_ARROWED; common's gem_emu.c since 2.22, decided 5 Dec 2026), last so
+    # that no row before them changes: back into the folder of 400
+    if ARROWS:
+        down, track = ARROWS
+        r.type("m")
+        time.sleep(1 * SLOW)
+        r.key(K["RETURN"])
+        must(lambda: open(ftpd_log, errors="replace").read().count("/pub/many 250") >= 2,
+             120 * SLOW, "the folder of 400 again")       # (the server's log: CWD <its home>/pub/many 250)
+        settle(4, 120)
+
+        def arrow(xy, hold, n):
+            def do():
+                for _ in range(n):
+                    r.move(*xy, secs=0.3)
+                    time.sleep(0.3)
+                    r.xdo("mousedown", "1")
+                    time.sleep(hold)
+                    r.xdo("mouseup", "1")
+                    time.sleep(0.6 * SLOW)
+            return do
+        measure("server: the down arrow clicked", 50, arrow(down, 0.07, 4))
+        measure("server: the down arrow held 1.5 s", 50, arrow(down, 1.5, 1))
+        measure("server: the track clicked (a page)", 150, arrow(track, 0.07, 3))
+        r.shot("10-arrows")
 finally:
     r.stop()
     m.stop()

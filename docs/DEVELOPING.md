@@ -207,6 +207,7 @@ python3 tests/hatari/clock_test.py /tmp/eftp-clock Falcon         # times right 
 python3 tests/hatari/font_test.py /tmp/eftp-font Falcon:16         # a GDOS font chosen, kept, drawn
 python3 tests/hatari/field_test.py /tmp/eftp-field Falcon         # fields hold more than they show
 python3 tests/hatari/settings_air_test.py /tmp/eftp-air ST:med  # Settings: a row of air above OK, page switches clean
+python3 tests/hatari/scroll_test.py /tmp/eftp-scroll ST:mono   # the window's arrows: one click one line, a hold several, idle and uploading
 python3 tests/hatari/speed.py /tmp/eftp-speed ST:mono             # each action's longest stretch
 python3 tests/hatari/screenshots.py /tmp/eftp-shots               # the pictures in docs/
 python3 tests/hatari/firebee_test.py /tmp/eftp-fb FireBee:256      # each package's EFTP.PRG names the other
