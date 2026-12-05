@@ -53,7 +53,7 @@ CORE    := util charset conn ftp xfer store futil bidi secret ctime tz ovl
 # actions don't use, so it moves none of theirs (room.c in CORE's place moved
 # the UI's code by 700 bytes; a file's start in the folder of 400 575 -> 600
 # ms on the Falcons, 28 Nov 2026)
-LAST    := room room_tos roomask setair airpad
+LAST    := room room_tos roomask setair gem_emu airpad
 ATARI   := libcpad libc atpad tos plat_tos net_tos sting gem tls_ovl crash bigbuf
 UI      := uipad main draw win files queue queuepad dialogs popup font fontsel about theme colours dsp_ovl help av alert dialog field fieldpad mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
 
@@ -192,7 +192,7 @@ QUEUEPAD := 122
 # 2026): the read-only data, the data and the BSS after the code at their
 # 2.19 places modulo 256, as the code is (dialogs.c's AIR_SKIP); without
 # it they came 0x2b0 later, and ST:mono's line scrolled 75 -> 85 ms
-AIRPAD := 364
+AIRPAD := 360
 AIRPAD_STR := 68
 $(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=airpad -DPAD_TEXT=$(AIRPAD) -DPAD_STR=$(AIRPAD_STR) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
