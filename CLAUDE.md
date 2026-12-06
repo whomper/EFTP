@@ -43,6 +43,10 @@ These come from AERA-Atari's repo template and are the same in every app's CLAUD
   its notes say why. A reported fault is fixed with its rig case and rides the next release; docs and rig
   changes need no release; the AERA Orchestrator's shared fixes ride the next release unless the AERA Orchestrator names one the
   exception. This replaces 23 Oct's "release as soon as the work is done".
+- **A feature ships whole** (decided 6 Dec 2026; guidelines 1.2, AERA-Atari fc654ca): a body of work is never
+  split across releases to get part of it out sooner, and no session proposes such a split. A feature goes
+  out complete, with the fixes made meanwhile, in one release. Only a data-loss, security or crash fault
+  still goes out on its own, as above.
 - **Nothing known is left in a queue behind a release** (decided 26 Nov 2026; guidelines 1.2, AERA-Atari
   bf0b8d5, c8429a7): before a candidate goes to the gate, every known fault and pending item that can be
   done within a few days is folded in; the candidate's message to the AERA Orchestrator lists what was left out and why,
