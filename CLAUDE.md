@@ -59,7 +59,10 @@ These come from AERA-Atari's repo template and are the same in every app's CLAUD
   2. the rigs on the core six of `standards/TEST-MATRIX.md`'s gate (decided 30 Nov 2026; AERA-Atari cf6a516)
      EFTP runs on, on the real TOS images and NVDI (EmuTOS is no evidence for a release), each named in the
      report with `describe()`: `Falcon-4:256` with NVDI, `Falcon-4:16` without, `ST:mono` (TOS 1.04),
-     `TT:ttmed`, MiNT + XaAES (`common/tests/xaaes --machine tt`), with one boot NatFeats off (`nf_off_test`)
+     `TT:ttmed`, MiNT + XaAES on a 32-bit screen (decided 8 Dec 2026; AERA-Atari 5ee1613b: `common/tests/aranym/run.py
+     WORK EFTP.PRG --copy ... --steps ...`, ARAnyM 68040, EmuTOS 1.4 (this row's one exception to real TOS),
+     FreeMiNT 1.17.0, fVDI 800x600x32, and `--depth 16` and `--depth 24` too, as EFTP draws beyond 8 planes;
+     `apt install aranym`; `common/tests/xaaes` stays for MiNT rigs), with one boot NatFeats off (`nf_off_test`)
      folded in; the sixth, the accessories' boots, is not EFTP's. The other rows run only when the change
      touches what they test, the trigger named in the report: the FireBee stand-in when the ColdFire build
      changes; the network paths (`net_test`, `secure_test`'s modes) when network code, `gateway/` or TLS.OVL
