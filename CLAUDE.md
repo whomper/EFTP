@@ -203,6 +203,8 @@ Kept so nothing known waits behind it (no release of its own for any of these):
 - common 9021b0e or later: panebar's arrow_held watches the button through the 250 ms pause (on an ST a quick
   second click on the Atari pane's or Transfers' arrows moved one row too many; 2.22 has it), and gem_emu.c
   reads the clock only when its rule can use it.
+- common adf3a81e or later (common branch 203b77ef): text_fx's bold uses the VDI's past 8 planes (black bold on
+  white vanished on a packed screen); row 5 at 16 and 32 bits shows EFTP's bold text drawn.
 - `TLS060.OVL` in the standard zip (common 3cff9b5a or later, `common/tlsovl/tls060.ovl`): copied to `binary/`
   as tls.ovl is, in the Makefile's DIST and the release workflow's check, then section 8's row ticked.
 
