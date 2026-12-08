@@ -142,7 +142,8 @@ with the evidence.
   `make icons`).
 - **A release** is two zips and nothing loose (decided 22 Nov 2026; guidelines 7.4): `eftp-x.y.zip` and
   `eftp-x.y-firebee.zip`, the same names in both: `EFTP.PRG`, `TLS.OVL`, `EFTP.HYP` (hcp from
-  `common/tools/build-hcp.sh`), `CACERT.PEM`, `ROOTS.DAT` and `icons/`. The FireBee one's `EFTP.PRG` is
+  `common/tools/build-hcp.sh`), `CACERT.PEM`, `ROOTS.DAT` and `icons/`; the standard one also `TLS060.OVL`, TLS.OVL's
+  68060 build for a CT60/CT63 (decided 8 Dec 2026; guidelines 7.4 and 1.1, AERA-Atari 093e5bd4; from 2.23). The FireBee one's `EFTP.PRG` is
   `mkfirebee.py`'s ColdFire build (`binary/eftpfb.prg`) and its `TLS.OVL` common's `tlsfb.ovl`. The
   workflow uploads the FireBee zip first and the standard one last, and checks the order as the API returns
   it (EUpdate up to 2.14 unpacks every zip; the last wins). The icons are committed in `icons/`
@@ -192,6 +193,15 @@ with the evidence.
   and keep `double` out (it pulls in libgcc code that needs a GOT).
 - Memory is short on a 1 MB ST with STinG: keep big buffers out of BSS and
   the heap (the control connection reads 2 KB at a time, data 8 KB).
+
+## The next release carries
+
+Kept so nothing known waits behind it (no release of its own for any of these):
+- common 9021b0e or later: panebar's arrow_held watches the button through the 250 ms pause (on an ST a quick
+  second click on the Atari pane's or Transfers' arrows moved one row too many; 2.22 has it), and gem_emu.c
+  reads the clock only when its rule can use it.
+- `TLS060.OVL` in the standard zip (common 3cff9b5a or later, `common/tlsovl/tls060.ovl`): copied to `binary/`
+  as tls.ovl is, in the Makefile's DIST and the release workflow's check, then section 8's row ticked.
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 
