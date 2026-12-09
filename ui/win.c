@@ -153,31 +153,38 @@ static char tool_text[NBUT][16];
 #define MIN_W (50 * cw)
 #define MIN_H (16 * ch)
 
+#define TOOL_SKIP "212"
+
 static void tool_layout(void)
 {
-	short x, i, bw, th = ch + 8;
+	/* the buttons are the AES's G_BUTTONs, their words in the AES's font:
+	   sized by its cell (gl_wchar, gl_hchar), not the window's, which
+	   may be 8x8 under an 8x16 AES (labels below the buttons, 9 Dec
+	   2026); the bar is as tall as the taller of the two */
+	short bc = gl_wchar, bh = gl_hchar + 2;
+	short x, i, bw, th = (bh > ch + 2 ? bh : ch + 2) + 6;
 	r_tool = mwork;
 	r_tool.h = th;
-	narrow = mwork.w < 72 * cw;
+	narrow = mwork.w < 72 * bc;
 	x = text_x(mwork.x + 4);
 	for (i = B_CONNECT; i <= B_DOWN; i++) {
 		short arrow = (i == B_UP || i == B_DOWN) ? 2 : 0;
-		bw = ((short)strlen(label(i)) + 2 + arrow) * cw;
+		bw = ((short)strlen(label(i)) + 2 + arrow) * bc;
 		if (i == B_CONNECT)
-			bw = ((narrow ? 5 : 10) + 2) * cw;	/* the same for both words */
+			bw = ((narrow ? 5 : 10) + 2) * bc;	/* the same for both words */
 		but[i].x = x;
 		but[i].y = mwork.y + 3;
 		but[i].w = bw;
-		but[i].h = ch + 2;
-		x = text_x(x + bw + (i == B_CONNECT || i == B_DOWN ? cw : 2));
+		but[i].h = bh;
+		x = text_x(x + bw + (i == B_CONNECT || i == B_DOWN ? bc : 2));
 	}
-	bw = 6 * cw;
+	bw = 6 * bc;
 	but[B_STOP].x = (mwork.x + mwork.w - 4 - bw) & ~7;
 	but[B_STOP].y = mwork.y + 3;
 	but[B_STOP].w = bw;
-	but[B_STOP].h = ch + 2;
+	but[B_STOP].h = bh;
 	r_name.x = text_x(x + cw);
-	r_name.y = mwork.y + 4;
+	r_name.y = mwork.y + 3 + (bh - ch) / 2;
 	r_name.h = ch;
 	/* the Hebrew keyboard's badge, 16 pixels, left of Stop (5.3) */
 	r_badge.w = 16 + 6;
@@ -210,6 +217,12 @@ static void tool_layout(void)
 	}
 	if (win_look_3d())		/* common's panebar.h */
 		dlg_3d(tool_tree);
+	/* sizing by the AES's cell made this 36 bytes longer (9 Dec 2026), and
+	   moved what follows in win.o, the redraws a folder's listing runs, off
+	   the 68030's cache lines the speed rig measured (Backspace on
+	   Falcon-4:16, 85 -> 135 ms): a jump over TOOL_SKIP bytes puts it back
+	   at its 2.22 place modulo 256 */
+	__asm__ volatile ("bra.w 1f\n\t.skip " TOOL_SKIP "\n1:");
 }
 
 /* the buttons' words and states as things are now: two spaces before
@@ -232,8 +245,8 @@ static void tool_states(void)
 static void tool_arrow(short i)
 {
 	GRECT r = but[i];
-	short ah = ch / 2 + 2, aw = (short)(cw * 3 / 2), on = enabled(i);
-	draw_arrow(r.x + cw - 2, r.y + (r.h - ah) / 2, aw, ah, i == B_UP ? 3 : 2,
+	short ah = gl_hchar / 2 + 2, aw = (short)(gl_wchar * 3 / 2), on = enabled(i);
+	draw_arrow(r.x + gl_wchar - 2, r.y + (r.h - ah) / 2, aw, ah, i == B_UP ? 3 : 2,
 		   !on ? (colour ? pen[P_DIM] : 1) : colour ? pen[i == B_UP ? P_UP : P_DOWN] : 1);
 }
 

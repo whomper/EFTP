@@ -205,6 +205,7 @@ python3 tests/hatari/esc_test.py /tmp/eftp-esc Falcon             # Undo cancels
 python3 tests/hatari/disk_audit.py /tmp/eftp-disk Falcon          # disk access against its budgets (6.5)
 python3 tests/hatari/clock_test.py /tmp/eftp-clock Falcon         # times right on a fast 200 Hz clock
 python3 tests/hatari/font_test.py /tmp/eftp-font Falcon:16         # a GDOS font chosen, kept, drawn
+python3 tests/hatari/toolbar_font_test.py /tmp/eftp-tb Falcon-4:16  # the toolbar the same with an 8x8 window font
 python3 tests/hatari/field_test.py /tmp/eftp-field Falcon         # fields hold more than they show
 python3 tests/hatari/settings_air_test.py /tmp/eftp-air ST:med  # Settings: a row of air above OK, page switches clean
 python3 tests/hatari/scroll_test.py /tmp/eftp-scroll ST:mono   # the window's arrows: one click one line, a hold several, idle and uploading
@@ -235,6 +236,9 @@ connection on says so in an alert and the log, and EFTP goes on.
 redraw in it, Hebrew file names too, that it is kept in `EFTP.INF` and that EFTP draws its folder
 whole in it when started again. It needs a GDOS: with `AERA_WITH_NVDI=1`, `machines.py` installs
 NVDI on the Falcon from your own copy (see its notes); without one it says so and passes.
+`toolbar_font_test.py` boots twice, with the default font and with `FONT=System,8`, and checks that
+the toolbar is as tall and its buttons the same pixel for pixel: they are the AES's, sized by its
+font, whatever the window's (on `Falcon-4:16` and `ST:mono`).
 `field_test.py` types, with the keyboard alone, more than the Site Manager's fields show: a user,
 a password of 60 and a server folder, edited with ClrHome, Delete and Shift+Right, ^C ^V ^X;
 then renames a server file to a name longer than its field. It checks `EFTP.INF`, the server's

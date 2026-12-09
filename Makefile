@@ -164,7 +164,8 @@ $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # (28 Nov 2026)
 # after xfer.o, files.o and win.o, which 2.19 changed (work while a
 # transfer runs, 29 Nov 2026): the hot objects after each at their 2.18
-# places modulo 256
+# places modulo 256 (win.o 256 bytes longer since 9 Dec 2026, its
+# TOOL_SKIP: the same modulo 256)
 XFERPAD  := 148
 FILESPAD := 158
 WINPAD   := 154

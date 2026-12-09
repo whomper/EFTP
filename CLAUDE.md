@@ -155,7 +155,7 @@ with the evidence.
   guidelines 2.1, AERA-Atari 042fc11), so EFTP on a 1 MB ST runs alone: since 2.18 LOADMAX is ST-1's block for it
   (844,338) less the basepage and 256 KB of working memory; `make cftest` runs the FireBee build's core under qemu.
 - **The speed rig's layout** (2.18): the Makefile's pads (HOTPAD, OFFPAD, LIBCPAD, ATPAD, UIPAD, QUEUEPAD,
-  XFERPAD, FILESPAD, WINPAD, FIELDPAD, AIRPAD), dialogs.c's jump over AIR_SKIP bytes in show_page, and
+  XFERPAD, FILESPAD, WINPAD, FIELDPAD, AIRPAD), dialogs.c's jump over AIR_SKIP bytes in show_page, win.c's over TOOL_SKIP in tool_layout, and
   `tools/linkorder.py` (libc.o in 2.17's order, `tools/libc.o.order`) keep the code where 2.17 was measured. New code
   goes in the Makefile's LAST, linked after everything; after a common sync, the pads are worked out again from the
   link map against the last release's, and the pairs run. common/tools/linkorder.py (9baded8) has dump and partial
