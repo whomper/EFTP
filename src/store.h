@@ -27,7 +27,7 @@ typedef struct {
 #define PR_FTP     0	/* plain FTP, straight to the server */
 #define PR_FTPS    1	/* FTP over TLS, AUTH TLS on port 21 (explicit) */
 #define PR_FTPSI   2	/* FTP over TLS from the first byte, port 990 (implicit) */
-#define PR_SFTP    3	/* SFTP (SSH), port 22: always through the Pi gateway */
+#define PR_SFTP    3	/* SFTP (SSH), port 22: always through the AERA Gateway */
 
 /* when a file is already there */
 #define EX_ASK       0
@@ -66,7 +66,7 @@ typedef struct {
 	short sort;		/* 0 name, 1 size, 2 date; +8 reversed */
 	short falcon;		/* Direct connection (FALCON=): FTPS with TLS on the Atari (TLS.OVL, and its DSP), no gateway */
 	short dsp;		/* a Direct connection may use the DSP (else the 68030 does it all) */
-	char gate[64];		/* the Raspberry Pi gateway's address, "" = none */
+	char gate[64];		/* the AERA Gateway's address, "" = none */
 	unsigned short gateport;
 	char workdir[200];	/* where EFTP.PRG is */
 } OPTIONS;

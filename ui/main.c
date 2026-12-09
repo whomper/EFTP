@@ -239,7 +239,7 @@ void menu_update(void)
 /* ---------------- Direct connection ----------------
  * FTPS with TLS on the Atari itself (TLS.OVL: BearSSL, RSA on the DSP),
  * as in EMail and ECal: a 68030 does a handshake in seconds, an 8 MHz
- * ST would take minutes. Off, FTPS goes through the Pi gateway. TLS.OVL
+ * ST would take minutes. Off, FTPS goes through the AERA Gateway. TLS.OVL
  * is loaded as it is switched on, so what is wrong is said at once (the
  * guidelines, 7.4). */
 int falcon_mode_set(int on)

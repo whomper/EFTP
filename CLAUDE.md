@@ -178,7 +178,7 @@ with the evidence.
   `tools/sync-gateway.sh`. EFTP decides eftpgate's protocol (the login
   form, FTPS session reuse, SFTP and known_hosts, ports 2121 and
   30000-30099): review changes to it there. eftpgate is standard Python
-  plus paramiko (Raspberry Pi OS: python3-paramiko).
+  plus paramiko (Debian: python3-paramiko).
 - Before pushing: `make test`, `make itest` (pip install pyftpdlib
   pyopenssl paramiko) and, when the Atari side changes,
   `tests/hatari/net_test.py` and `tests/hatari/secure_test.py` in

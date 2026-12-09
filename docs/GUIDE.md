@@ -194,9 +194,9 @@ any Atari:   Atari (EFTP) --plain FTP, home LAN--> the Gateway (eftpgate.py) --F
 Falcon, TT:  Falcon (EFTP.PRG, TLS 1.2, RSA on the DSP) --------------------------------FTPS--> the server
 ```
 
-- **Through the Gateway.** The Gateway, `gateway/eftpgate.py` on a
-  Raspberry Pi (or any Linux computer at home), takes EFTP's plain FTP
-  and speaks FTPS or SFTP to the server; it is set up as below. Any
+- **Through the Gateway.** The AERA Gateway, on your home network,
+  takes EFTP's plain FTP and speaks FTPS or SFTP to the server; it is
+  set up as below. Any
   Atari can use it, a Falcon too, and SFTP always goes this way. The
   Gateway goes only to
   servers on the internet: for one on your home network (a NAS, say),
@@ -231,35 +231,19 @@ to check out.
 
 ### Setting up the Gateway
 
-On a Raspberry Pi with Raspberry Pi OS bullseye or newer (from a
-fresh card), with your Atari's address in place of ATARI_IP. The short
-way, one line that takes AERA-Gateway's latest release and sets up the
-AERA gateways for that Atari (aera-gateway install all), EFTP's among
-them; EMail's needs your mail servers after --mail (AERA-Gateway's
-README):
+How to set up the AERA Gateway is in its
+[README](https://github.com/whomper/AERA-Gateway#readme). EFTP's part
+of it is installed with your Atari's address in place of ATARI_IP:
 
 ```
-sudo apt install -y git && \
-  git clone https://github.com/whomper/AERA-Gateway ~/AERA-Gateway && \
-  ~/AERA-Gateway/update-pi.sh --allow ATARI_IP
-```
-
-Or step by step, with EFTP's gateway only:
-
-```
-sudo apt install -y git           (Raspberry Pi OS Lite comes without it)
-git clone https://github.com/whomper/AERA-Gateway ~/AERA-Gateway
-~/AERA-Gateway/update-pi.sh       (the latest release; and aera-gateway a command)
 sudo aera-gateway install ftp --allow ATARI_IP
 ```
 
-(update-pi.sh makes aera-gateway a command; before it has run once, it
-is ~/AERA-Gateway/gateway/aera-gateway.) To update it later:
-`~/AERA-Gateway/update-pi.sh`. To see that it runs: `aera-gateway
-status`.
+(`aera-gateway install all` sets up all the AERA gateways, EFTP's among
+them.) To see that it runs: `aera-gateway status`.
 
 Then in EFTP: Options > Settings > Gateway, Through the Gateway: the
-Raspberry Pi's address (PI_IP), port 2121. AERA-Gateway's README has the Gateway's
+Gateway's address, port 2121. AERA-Gateway's README has the Gateway's
 options and what to do when something doesn't work.
 
 ## Moving files
@@ -563,7 +547,7 @@ Undo or the Stop button stops it.
   `--allow-local` (AERA-Gateway's README).
 - **"... SSH key has changed"**: the server isn't the one the Gateway met the
   first time. If it was really reinstalled, remove its line from
-  `/var/lib/eftpgate/known_hosts` on the Raspberry Pi.
+  `/var/lib/eftpgate/known_hosts` on the Gateway.
 - **A crash**: if EFTP itself goes wrong (what would be 2 to 8 bombs),
   it says so, writes what happened to `CRASH.LOG` next to `EFTP.PRG` and
   quits, leaving the Atari running. A crash in the system or a driver

@@ -60,7 +60,7 @@ into, and halts with "OUT OF INTERNAL MEMORY" when it runs out; FOLDRxxx makes t
   always the same for the same folder; capitals go up in small letters; UTF-8 names.
 - **Dates kept** both ways (MDTM, MFMT), in your time zone by name.
 - **Text and binary:** texts go in ASCII mode by their extension.
-- **Secure servers:** FTPS and SFTP through a Raspberry Pi on your home network, from any Atari; FTPS
+- **Secure servers:** FTPS and SFTP through the AERA Gateway on your home network, from any Atari; FTPS
   by a TT or Falcon itself in a Direct connection (TLS 1.2, RSA on the DSP), as in EMail and ECal.
 - **Site Manager:** your servers with their logins (passwords encrypted in `EFTP.INF`), the folders
   to start in, anonymous logins; **Quick connect** for the others.
@@ -81,33 +81,33 @@ Plain FTP goes straight to the server from any Atari. For FTPS and SFTP, like
 of two ways:
 
 ```
-ST, STE:     Atari (EFTP) --plain FTP, home LAN--> Raspberry Pi (eftpgate.py) --FTPS or SFTP--> the server
+ST, STE:     Atari (EFTP) --plain FTP, home LAN--> the Gateway (eftpgate.py) --FTPS or SFTP--> the server
 Falcon, TT:  Atari (EFTP + TLS.OVL: TLS 1.2, RSA on the DSP) --------------------------FTPS--> the server
-             (a Direct connection; or through the Pi, as an ST)
+             (a Direct connection; or through the Gateway, as an ST)
 ```
 
-SFTP always goes through the Pi, from a Falcon too, and so does FTPS without a Direct connection. EFTP
+SFTP always goes through the Gateway, from a Falcon too, and so does FTPS without a Direct connection. EFTP
 picks the way from the site's **Protocol** (**Options > Sites**) and **Options > Settings > Gateway**.
 
-- **Through the Pi.** `gateway/eftpgate.py` is an FTP server for the Atari that speaks FTPS (Python's
+- **Through the Gateway.** `gateway/eftpgate.py` is an FTP server for the Atari that speaks FTPS (Python's
   ftplib, resuming the TLS session on every data connection) or SFTP (paramiko) to the server named
   in the login, `sftp:user@host:port`; EFTP writes that for you from the site's Protocol. It checks
   certificates, remembers SSH host keys, and turns text files' line ends for SFTP.
-  On the Pi, [AERA-Gateway](https://github.com/whomper/AERA-Gateway) sets it up as a service (below).
+  [AERA-Gateway](https://github.com/whomper/AERA-Gateway) sets it up as a service (below).
 - **A Direct connection.** On a TT or Falcon, EFTP does FTPS itself with `TLS.OVL`, the family's
   TLS: [BearSSL](https://bearssl.org/) built for the 68030, the same TLS code as EMail and ECal
   (ChaCha20 first, RSA certificates checked on the DSP56001, sessions resumed); explicit (AUTH TLS) and implicit (port 990). Every data connection resumes the control
   connection's session, which saves the slow part of the handshake and which vsftpd and others
   insist on.
 
-The Pi's setup, step by step, and the Delay, TCP window and `FOLDRxxx` advice are in the user guide
+The Gateway's setup, and the Delay, TCP window and `FOLDRxxx` advice are in the user guide
 ([Secure servers](GUIDE.md#secure-servers-ftps-and-sftp), [What you need](GUIDE.md#what-you-need),
 [When something goes wrong](GUIDE.md#when-something-goes-wrong)); the gateway's options in
 [gateway/README.md](../gateway/README.md).
 
 ![EFTP on a 1 MB ST in high resolution, 640x400 monochrome](st-mono.png)
 
-![The Site Manager, on an SFTP site that goes through the Pi gateway](sites.png)
+![The Site Manager, on an SFTP site that goes through the Gateway](sites.png)
 
 ![Settings: a sidebar of parts, here Gateway: a Direct connection and the Gateway](settings.png)
 
@@ -262,7 +262,7 @@ common/   code shared with the other AERA programs (from AERA-Atari): the TOS ru
           or MiNTnet with a DNS client), the connection, TLS.OVL and its loader,
           charsets, time zones, the menu bar, help, drag and drop, BearSSL, the
           DSP RSA, bidi, dates, passwords, the root certificates, build tools
-gateway/  the Raspberry Pi gateways (eftpgate.py is EFTP's) and aera-gateway, their installer:
+gateway/  the AERA gateways (eftpgate.py is EFTP's) and aera-gateway, their installer:
           a copy of AERA-Gateway's; change it there, then run tools/sync-gateway.sh
 tests/    unit, fuzz and integration tests, the Hatari test rig
 tools/    the help builder, sync-common.sh, sync-gateway.sh, bump.py, add_to_emuicon.py

@@ -437,7 +437,7 @@ static void build(SBUF *bp)
 		"FALCON", "%d", opt.falcon);
 	put_fmt(&b, "Direct connection: 1 = the DSP checks the servers' signatures, 0 = the 68030 does",
 		"DSP", "%d", opt.dsp);
-	put_str(&b, "the Gateway's address, for FTPS and SFTP servers (aera-gateway install ftp on a Raspberry Pi)",
+	put_str(&b, "the Gateway's address, for FTPS and SFTP servers (aera-gateway install ftp)",
 		"GATE", opt.gate);
 	put_fmt(&b, "the Gateway's port", "GATEPORT", "%u", opt.gateport);
 	for (i = 0; i < nsites; i++) {
