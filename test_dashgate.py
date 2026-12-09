@@ -27,6 +27,14 @@ def wait_for(cond, seconds=3):
     return False
 
 
+class NagleTest(unittest.TestCase):
+    def test_no_nagle(self):
+        """each answer at once (TCP_NODELAY): with Nagle a kept-open
+        connection's answers each waited about 40 ms for a delayed ACK"""
+        self.assertTrue(dashgate.Handler.disable_nagle_algorithm)
+        self.assertTrue(dashgate.AdminHandler.disable_nagle_algorithm)
+
+
 class StatsTest(unittest.TestCase):
     def test_counts(self):
         st = dashgate.Stats()
@@ -178,6 +186,14 @@ class ServicesTest(unittest.TestCase):
         self.assertAlmostEqual(d["gateway"]["since"], time.time() - 90, delta=5)
         json.dumps(d)
 
+    def test_in_docker(self):
+        """the Docker image is the Gateway under its own systemd (decided 6 Dec
+        2026): the dashboard says where it runs, from systemd's own record"""
+        self.assertEqual(dashgate.status(dashgate.Stats(), "", {}, None, {})["gateway"]["where"], "systemd")
+        dashgate.Config.docker = True
+        self.addCleanup(setattr, dashgate.Config, "docker", False)
+        self.assertEqual(dashgate.status(dashgate.Stats(), "", {}, None, {})["gateway"]["where"], "container")
+
 
 class PageTest(unittest.TestCase):
     @classmethod
@@ -251,7 +267,7 @@ class PageTest(unittest.TestCase):
         d = json.loads(body)
         self.assertEqual(sorted(d), ["ataris", "computer", "events", "gateway", "services", "settings"])
         self.assertEqual([s["key"] for s in d["services"]],
-                         ["mail", "dav", "ftp", "web", "pdf", "translate", "radio", "update", "claude"])
+                         ["mail", "dav", "ftp", "web", "pdf", "translate", "radio", "update", "video", "backup", "claude"])
 
     def test_who_may_see_it(self):
         dashgate.Config.allow = ["192.168.1.40"]
