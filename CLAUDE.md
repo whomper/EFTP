@@ -210,7 +210,7 @@ Kept so nothing known waits behind it (no release of its own for any of these):
   runs on a rig at or after it.
 - `TLS060.OVL` in the standard zip (common 3cff9b5a or later, `common/tlsovl/tls060.ovl`): copied to `binary/`
   as tls.ovl is, in the Makefile's DIST and the release workflow's check, then section 8's row ticked.
-- gateway/ 1.88 or later (tools/sync-gateway.sh, then `make itest`): eftpgate's control connections with
+- gateway/ 1.88 (on main since 23831b987, `make itest` passed): eftpgate's control connections with
   TCP_NODELAY (`disable_nagle_algorithm`), so a 226 no longer waits for the Atari's delayed ACK of the 150, about
   40 ms or STinG's delayed-ACK time on every LIST, RETR and STOR; agreed with AERA-Gateway on 9 Dec 2026.
 
