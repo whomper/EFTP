@@ -72,12 +72,14 @@ def drive_c(work, inf_extra="", desk=None, prg=None):
             with open(path, "wb") as f:
                 f.write(os.urandom(size))
     # EFTP.PRG (prg, the machine's, or EFTP_PRG=), and TLS.OVL next to it
-    # for a Direct connection (EFTP_NO_OVL=1 leaves it out)
+    # for a Direct connection, with TLS060.OVL as the standard package has
+    # it, which a 68060 (CT63) loads instead (EFTP_NO_OVL=1 leaves both out)
     prg = prg or os.environ.get("EFTP_PRG", "eftp.prg")
     shutil.copy(os.path.join(ROOT, "binary", prg), os.path.join(hd, "eftp.prg"))
-    ovl = os.path.join(ROOT, "binary", "tls.ovl")
-    if os.path.exists(ovl) and not os.environ.get("EFTP_NO_OVL"):
-        shutil.copy(ovl, os.path.join(hd, "tls.ovl"))
+    for name in ("tls.ovl", "tls060.ovl"):
+        ovl = os.path.join(ROOT, "binary", name)
+        if os.path.exists(ovl) and not os.environ.get("EFTP_NO_OVL"):
+            shutil.copy(ovl, os.path.join(hd, name))
     # FAKESTNG.PRG, the family's (common/tools/fakesting), built if need be
     subprocess.run(["make", "-s", "-C", FAKESTING], check=True)
     shutil.copy(os.path.join(FAKESTING, "FAKESTNG.PRG"), os.path.join(hd, "AUTO"))
