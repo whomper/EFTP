@@ -21,6 +21,10 @@ Candidate: 168c83f54 on main (all work is on main; this branch only adds this fi
    subtree in make itest and the rigs, backlog empty, left-out list none.
 3. After go: tools/bump.py 2.23, release workflow with notes (draft below), tick section 8's TLS060 row,
    clear CLAUDE.md's "next release carries".
+4. Showcase retake (hub, 10 Dec 2026; not started): the shot's 7-19 KB/s is the emulator's; a real Falcon does
+   about 185 KB/s. Make the rig's rows, bar and time left read 150-190 KB/s honestly, by the rig's network and
+   server timing (never by editing EFTP's text or the picture); if Hatari can't, say so and propose another
+   honest way (e.g. a big file whose progress reads in MB). Push to `shots`.
 
 ## Notes draft
 A key held down while files are transferring no longer ends EFTP. Holding Ctrl+T (Transfer) during a transfer,
