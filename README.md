@@ -88,7 +88,9 @@ The rest: [docs/DEVELOPING.md](docs/DEVELOPING.md#source).
 
 ## Tests
 
-`make test`. More tests, and the Hatari rigs, are in [docs/DEVELOPING.md](docs/DEVELOPING.md#tests).
+EFTP is tested on a real Falcon and in daily use there, and on the family's emulated machines: the ST, STE, TT,
+FireBee and a 68060 in Hatari, and MiNT with XaAES on a graphics card's screen in ARAnyM. `make test` runs the
+core's tests; the rest, and the emulated rigs, are in [docs/DEVELOPING.md](docs/DEVELOPING.md#tests).
 
 ## Licence
 

@@ -173,6 +173,10 @@ makes `icons/`, `ui/icon.h`, `ui/icon16.h`, `ui/icon256.h` and the pictures in `
 
 ## Tests
 
+Every release is tested on a real Falcon (TOS 4.04, NVDI, an accelerated 68030) before and after it goes
+out, and EFTP is in daily use there. The emulated rigs below add the machines nobody here owns: the ST, STE,
+TT, FireBee and a 68060 are tested in emulation only.
+
 The FTP core (`src/`) also builds on Linux, where it is tested against a real FTP server before it
 runs on the Atari:
 
