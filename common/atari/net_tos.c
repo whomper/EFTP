@@ -443,13 +443,17 @@ int net_open(const char *host, unsigned short port, char *err, int errlen)
 		}
 		conns[slot].mintnet = 1;
 		conns[slot].h = (short)fd;
+		net_sendbuf_got = 0;		/* (MiNTnet's sockets size their own) */
 	} else {
 		/* the output buffer the app asked for; when STinG's pool (its
 		   ALLOCMEM) hasn't that much, the 4 KB it always had */
 		short ob = net_sendbuf > 4096 && net_sendbuf <= 32000 ? (short)net_sendbuf : 4096;
 		short cn = sting_open_buf(ip, port, ob), r, s;
-		if (cn == E_NOMEM && ob > 4096)
+		if (cn == E_NOMEM && ob > 4096) {
 			cn = sting_open_buf(ip, port, 4096);
+			ob = 4096;
+		}
+		net_sendbuf_got = ob;
 		if (cn < 0) {
 			snprintf(err, errlen, "%s", sting_error(cn));
 			return -1;
@@ -567,4 +571,25 @@ void net_close_wait(int slot, int seconds)
 	else
 		sting_close_wait(conns[slot].h, (short)seconds);
 	conns[slot].used = 0;
+}
+
+/* the bytes come and not yet read, without reading them (STinG's
+   CNbyte_count, MiNTnet's FIONREAD): 0 none, -1 closed or unknown. A
+   program tells from it whether it is behind what the network brings
+   (EPlay's station: the computer or the station the slower) */
+long net_avail(int slot)
+{
+	if (slot < 0 || slot >= MAXCONN || !conns[slot].used)
+		return -1;
+	if (conns[slot].mintnet) {
+		long avail = 0;
+		if (Fcntl(conns[slot].h, &avail, FIONREAD) < 0 || avail == 0x7fffffffL)
+			return -1;
+		return avail;
+	} else {
+		short n = sting_count(conns[slot].h);
+		if (n == E_NODATA)
+			return 0;
+		return n < 0 ? -1 : n;
+	}
 }
