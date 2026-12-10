@@ -31,7 +31,7 @@ EmuTOS, MagiC or MiNT, in 640×200 or larger, with about 350 KB free, and STinG,
 - **It fits your desktop.** Drop files on it from Thing, jinnee or Gemini; keep your sites in the Site
   Manager with encrypted passwords.
 
-![EFTP on a Falcon in 640x480 with 256 colours: the Atari's files on the left, the server's on the right, the transfers below](docs/screenshot.png)
+![EFTP on a Falcon in 640x480 with 256 colours: the Atari's files on the left, the server's on the right, a folder sent each way and a download under way below](docs/screenshot.png)
 
 ## Getting started
 
