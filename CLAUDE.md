@@ -210,7 +210,7 @@ Kept so nothing known waits behind it (no release of its own for any of these):
   runs on a rig at or after it.
 - `TLS060.OVL` in the standard zip (common 3cff9b5a or later, `common/tlsovl/tls060.ovl`): copied to `binary/`
   as tls.ovl is, in the Makefile's DIST and the release workflow's check, then section 8's row ticked.
-- gateway/ 1.88 (on main since 23831b987, `make itest` passed): eftpgate's control connections with
+- gateway/ 1.89 (1.88 on main since 23831b987, 1.89 since f424eef85, the whole subtree; `make itest` passed): eftpgate's control connections with
   TCP_NODELAY (`disable_nagle_algorithm`), so a 226 no longer waits for the Atari's delayed ACK of the 150, about
   40 ms or STinG's delayed-ACK time on every LIST, RETR and STOR; agreed with AERA-Gateway on 9 Dec 2026.
 
@@ -236,7 +236,7 @@ as of 8ddb463). Until the owner ends it:
 2. The Keys dialog's line, as approved: "In dialogs: Tab, Space, the arrows reach every control".
 
 The same rules as any release (the regression gate, the pairs against 2.13, the AERA Orchestrator's family check). Maintenance
-comes back when both are done. TUW-TCP stays on the idea list. Both done: 2.14 and 2.15 (whole, not in pieces, on
+comes back when both are done. Both done: 2.14 and 2.15 (whole, not in pieces, on
 the ST: decided 20 Nov 2026).
 
 **Lifted for the FireBee packages (decided 22 Nov 2026: the other apps native on the FireBee too):** done in
@@ -301,8 +301,5 @@ Settled, nothing to do: Stop acts on the press during a run (D32), the toolbar l
 
 Kept so they are not forgotten. Nothing here is work until the owner says so.
 
-- **TUW-TCP** (12 Nov 2026; a tester asked): EFTP speaks to the network through STinG (and
-  MiNTnet's sockets); TUW-TCP would be a third stack. Assessed as moderate work: a new transport in the
-  shared connection layer (AERA-Atari, `common/`), so the whole family could use it; nobody here has it
-  on real hardware to test, the owner included. First ask the tester why STinG doesn't suit
-  them. Do nothing until the owner decides.
+None now. TUW-TCP (12 Nov 2026; a tester asked for a third stack): decided 10 Dec 2026: dropped; STinG
+and MiNTnet stay the family's stacks.
