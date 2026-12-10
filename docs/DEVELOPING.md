@@ -215,6 +215,7 @@ python3 tests/hatari/settings_air_test.py /tmp/eftp-air ST:med  # Settings: a ro
 python3 tests/hatari/scroll_test.py /tmp/eftp-scroll ST:mono   # the window's arrows: one click one line, a hold several, idle and uploading
 python3 tests/hatari/speed.py /tmp/eftp-speed ST:mono             # each action's longest stretch
 python3 tests/hatari/screenshots.py /tmp/eftp-shots               # the pictures in docs/
+python3 tests/hatari/screenshots.py /tmp/eftp-show showcase      # the README's picture
 python3 tests/hatari/firebee_test.py /tmp/eftp-fb FireBee:256      # each package's EFTP.PRG names the other
 ```
 
@@ -256,6 +257,15 @@ of 20 ms or more between its event calls. It starts EFTP, clicks and moves along
 closes Settings, opens a folder of 300 files and a server's folder of 400, scrolls, resizes the
 window and downloads a file. It prints each action's longest stretch against the guidelines' times
 ("Speed": `ST:mono`, `ST:med` and `Falcon-4:16` are its machines) and fails when one is over.
+
+### Pictures
+
+The README's picture, `docs/screenshot.png`, is made by `screenshots.py WORK showcase`, as the family's
+rule for showcase pictures has it (guidelines 1.5): EFTP on the reference configuration (a Falcon in
+640 x 480 with 256 colours, TOS 4.04 and NVDI), a folder sent each way and a download under way, saved
+as a palette PNG with the pointer taken out. Everything in it was made for the picture: the server's
+and the Atari's files have made-up names and hold random bytes, and the server is the rigs' own
+(pyftpdlib on this computer). No one's real files are in it.
 
 ## Source
 
