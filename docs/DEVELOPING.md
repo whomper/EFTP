@@ -258,6 +258,26 @@ closes Settings, opens a folder of 300 files and a server's folder of 400, scrol
 window and downloads a file. It prints each action's longest stretch against the guidelines' times
 ("Speed": `ST:mono`, `ST:med` and `Falcon-4:16` are its machines) and fails when one is over.
 
+### Corpus
+
+The rigs run on what users open as well as on small made-up inputs (guidelines 1.7). Nothing in the
+corpus is a real server's listing or anyone's files: each case is made to match what the server sends,
+column for column, by `tests/corpus/mklistings.py` into `build/corpus/`, the same every time, and
+`make test` parses each with the core's parsers (`tests/unit.c --corpus`) and checks its entries,
+folders and first and last names.
+
+| Case | What it exercises |
+|------|-------------------|
+| `vsftpd-typical` (60), `vsftpd-heavy` (3,000) | vsftpd 3.0 as on a Debian box or a Raspberry Pi: `ftp ftp` owners, this year's dates with the time and older ones with the year, links with `->` |
+| `proftpd-typical` (80), `proftpd-heavy` (2,500) | ProFTPD 1.3 on a web host: a `total` line, long owner and group names, links |
+| `nas-typical` (120) | a NAS's FTP service: every permission bit set, `admin users`, UTF-8 names with accents |
+| `iis-typical` (47), `iis-heavy` (1,997) | IIS on Windows: MS-DOS style lines, 12-hour times, `<DIR>` |
+| `pureftpd-mlsd-typical` (70), `pureftpd-mlsd-heavy` (3,000) | Pure-FTPd's MLSD facts: `type`, `size`, `modify`, `UNIX.mode`, links as `OS.unix=symlink` |
+| `filezilla-mlsd-typical` (60) | FileZilla Server's MLSD: `cdir`, `perm` |
+
+Every case has names as people give them: spaces, capitals, several dots, `%`, `#`, `,` and `;`, a
+leading dash, and accented letters in UTF-8.
+
 ### Pictures
 
 The README's picture, `docs/screenshot.png`, is made by `screenshots.py WORK showcase`, as the family's
