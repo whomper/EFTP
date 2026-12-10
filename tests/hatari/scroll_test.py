@@ -167,8 +167,14 @@ try:
     r.click(400, ROW0 + 2 * ROWH)               # a row of the server's pane
     time.sleep(1)
     checks("idle", False)
-    # an upload under way: BIG.BIN, the Atari pane's fifth row (.., AUTO, DEMOS, GAMES, BIG.BIN)
-    r.click(60, ROW0 + 4 * ROWH)
+    # an upload under way: BIG.BIN, its row found from C:'s files as the pane
+    # sorts them (.., the folders, then the files, without regard to case):
+    # NVDI's folders and ASSIGN.SYS come before it on a machine with NVDI
+    names = os.listdir(hd)
+    dirs = sorted((n for n in names if os.path.isdir(os.path.join(hd, n))), key=str.lower)
+    files = sorted((n for n in names if not os.path.isdir(os.path.join(hd, n))), key=str.lower)
+    big = 1 + len(dirs) + [n.upper() for n in files].index("BIG.BIN")
+    r.click(60, ROW0 + big * ROWH)
     part = os.path.join(home, "pub", "big.bin")     # (EFTP sends DOS names in small letters)
     for _ in range(2):                          # (an ST busy drawing the selection can miss the first)
         time.sleep(4 if SLOW else 1)
