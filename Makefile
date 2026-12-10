@@ -83,7 +83,8 @@ HOT     := xfer xferpad ftp files filespad draw win winpad text offpage offpad c
 # folder of 400 575 -> 595 ms on Falcon-4:256 with NVDI (with the pad:
 # 575-580; 212 since common a62cb16's text.c; 60 since common c0fa029 and the resize's event call, 19 Nov 2026; 30 since common 7029ef0, text.c's scr_rows by the CPU, 22 Nov 2026; room.c, the room check out of the hot block and xfer_run as long as before, 28 Nov 2026, kept it at 30; with common abd43e5 offpage.o is 8 bytes smaller, and OFFPAD takes its place). When a hot object grows, set HOTPAD so str_copy keeps its place
 # modulo 256 (0x...3e, as at 8864e9d) and run the speed pair against 2.11
-HOTPAD  := 30
+# common 9b0765b (10 Dec 2026): conn.o 90 bytes longer, HOTPAD 30 -> 196
+HOTPAD  := 196
 OBJS0   := $(OBJDIR)/crt0.o $(OBJDIR)/sting_s.o $(OBJDIR)/nf.o $(OBJDIR)/crash_s.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(HOT))) $(OBJDIR)/hotpad.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(filter-out $(HOT),$(CORE) $(ATARI) $(UI)))) \
@@ -93,7 +94,7 @@ HDRS    := $(wildcard src/*.h atari/*.h atari/include/*.h ui/*.h \
            common/src/*.h common/atari/*.h common/atari/include/*.h common/ui/*.h common/dsp/*.h)
 
 # what goes onto the Atari: binary/ (built, never committed)
-all: binary/eftp.prg binary/eftpfb.prg binary/tls.ovl binary/tlsfb.ovl binary/roots.dat
+all: binary/eftp.prg binary/eftpfb.prg binary/tls.ovl binary/tls060.ovl binary/tlsfb.ovl binary/roots.dat
 
 binary/eftp.prg: $(OBJDIR)/eftp.elf common/tools/elf2tos.py | binary
 	PRGFLAGS=7 python3 common/tools/elf2tos.py $< $@
@@ -130,6 +131,10 @@ binary/tls.ovl: common/tlsovl/tls.ovl | binary
 # and its ColdFire build, which a FireBee loads instead (the _CF_ cookie;
 # decided 15 Nov 2026): copied, never built here either
 binary/tlsfb.ovl: common/tlsovl/tlsfb.ovl | binary
+	cp $< $@
+# and its 68060 build, which a CT60/CT63 loads instead (decided 8 Dec 2026;
+# the guidelines, 7.4 and 1.1): in the standard package only, from 2.23
+binary/tls060.ovl: common/tlsovl/tls060.ovl | binary
 	cp $< $@
 
 # the version: VERSION holds the last release (major.minor, e.g. 1.31),
@@ -171,17 +176,20 @@ FILESPAD := 158
 WINPAD   := 154
 LIBCPAD := 36
 ATPAD   := 38
-UIPAD   := 176
+# common 9b0765b: net_tos.o +18 and tls_ovl.o +116 bytes (UIPAD 176 -> 42)
+UIPAD   := 42
 # common 1da4440 (3 Dec 2026): ovl.c 136 bytes longer (LIBCPAD 172 -> 36)
 # and field.c 18 longer: FIELDPAD after field.o, the code after both at
 # its 2.20 place modulo 256
-FIELDPAD := 238
+# common 9b0765b: dialog.o 22 bytes longer (238 -> 216)
+FIELDPAD := 216
 $(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o $(OBJDIR)/xferpad.o $(OBJDIR)/filespad.o $(OBJDIR)/winpad.o $(OBJDIR)/fieldpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$($(shell echo $(basename $(notdir $@)) | tr a-z A-Z)) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # after offpage.o, in the hot block: common abd43e5 made it 8 bytes smaller,
 # and conn.o and charset.o after it, a download's own code, came 8 lower
 # than the speed rig measured them (28 Nov 2026)
-OFFPAD := 8
+# common 9b0765b (10 Dec 2026): text.o 96 bytes longer, OFFPAD 8 -> 168
+OFFPAD := 168
 $(OBJDIR)/offpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=offpad -DPAD_TEXT=$(OFFPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # after queue.o, which grew by 54 bytes for the room check's status line and
@@ -193,8 +201,11 @@ QUEUEPAD := 122
 # 2026): the read-only data, the data and the BSS after the code at their
 # 2.19 places modulo 256, as the code is (dialogs.c's AIR_SKIP); without
 # it they came 0x2b0 later, and ST:mono's line scrolled 75 -> 85 ms
-AIRPAD := 360
-AIRPAD_STR := 68
+# common 9b0765b (10 Dec 2026): aboutbox.o +96, panebar.o +30, gem_emu.o +8
+# (AIRPAD 360 -> 226) and the strings 70 longer (AIRPAD_STR 68 -> 248):
+# the data at its 2.22 place modulo 256
+AIRPAD := 226
+AIRPAD_STR := 248
 $(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=airpad -DPAD_TEXT=$(AIRPAD) -DPAD_STR=$(AIRPAD_STR) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)
@@ -415,7 +426,7 @@ itest: $(OBJDIR)/ftp-cli
 # TT and Falcon, and dist/eftp-x.y-firebee.zip, whose eftp.prg is
 # binary/eftpfb.prg (the ColdFire build) and tls.ovl is tlsfb.ovl. Every
 # name in lowercase (6.6), the icons' too, in icons/
-DIST    := binary/eftp.prg binary/tls.ovl binary/cacert.pem binary/roots.dat binary/eftp.hyp
+DIST    := binary/eftp.prg binary/tls.ovl binary/tls060.ovl binary/cacert.pem binary/roots.dat binary/eftp.hyp
 DISTFB  := binary/cacert.pem binary/roots.dat binary/eftp.hyp
 ICONS   := icons/EFTP.RSC icons/EFTPNV.RSC icons/EFTP.ICN icons/EFTPMK.ICN
 dist: all help
