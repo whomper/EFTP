@@ -127,7 +127,7 @@ def run(mode):
     shutil.rmtree(w, ignore_errors=True)
     os.makedirs(w)
     m = rig.machine(spec, w)
-    if mode != "sftp" and m.name not in ("TT", "Falcon", "Falcon-4"):
+    if mode != "sftp" and m.name not in ("TT", "Falcon", "Falcon-4", "CT63"):
         print("skip %s: a Direct connection needs a TT or a Falcon, not %s" % (mode, m.describe()), flush=True)
         return
     print("%s on %s, %s" % (mode, m.describe(), m.prg), flush=True)
@@ -210,6 +210,8 @@ def run(mode):
             check("resumed" in log, "ftps: the data connections resumed the TLS session")
             if dsp:
                 check("on the DSP" in log, "ftps: RSA on the DSP")
+            if m.name == "CT63":                    # the 68060 build, beside the program (2.23)
+                check("loaded from tls060.ovl" in log, "ftps: a 68060 loaded tls060.ovl")
         else:
             check("USER sftp:atari@127.0.0.1:" in log, "sftp: logged in to the gateway with the server's name")
             glog = open(os.path.join(w, "gate.log"), errors="replace").read()
@@ -228,7 +230,8 @@ def no_ovl(w, m):
     """TLS.OVL left out: switching a Direct connection on gives the alert
     (the guidelines, 7.4), never a crash, and leaves it off"""
     hd = server.drive_c(w, prg=m.prg)
-    os.remove(rig.machines.ci_path(hd, "tls.ovl"))
+    for name in ("tls.ovl", "tls060.ovl"):        # (a 68060 loads the one it finds)
+        os.remove(rig.machines.ci_path(hd, name))
     write_inf(hd, "FALCON=0\r\n", "")
     logf, inf = rig.machines.ci_path(hd, "eftp.log"), rig.machines.ci_path(hd, "eftp.inf")
     r = rig.Rig(w, m, extra=m.network())

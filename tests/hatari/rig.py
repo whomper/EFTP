@@ -24,9 +24,10 @@ os.environ.pop("AERA_WITH_ACCS", None)
 # every one, TLS.OVL next to it (a Direct connection on the TT and the
 # Falcons; an ST never loads it). On the FireBee stand-in (a 68060 with
 # FireTOS's _CF_) EFTP.PRG names the FireBee package and goes
-# (firebee_test.py): the FireBee build's ColdFire code runs on a FireBee, not on a 68060
+# (firebee_test.py): the FireBee build's ColdFire code runs on a FireBee, not on a 68060;
+# on the CT63 stand-in (a 68060 Falcon) it loads tls060.ovl
 PRG = {"ST": "eftp.prg", "ST-1": "eftp.prg", "STE": "eftp.prg", "TT": "eftp.prg", "Falcon": "eftp.prg",
-       "Falcon-4": "eftp.prg", "FireBee": "eftp.prg"}
+       "Falcon-4": "eftp.prg", "FireBee": "eftp.prg", "CT63": "eftp.prg"}
 
 
 def machine(spec, work):
