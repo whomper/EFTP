@@ -224,6 +224,7 @@ void font_menu(void);
 void status(const char *msg);
 void busy(int on);
 void ui_poll(void);		/* during a transfer: redraws, Esc and Stop */
+extern short in_event;		/* an event being handled: ui_poll waits for its end */
 void idle_report(void);		/* to the log: how long GEM had while data moved */
 void keys_flush(void);		/* after a stop: drop waiting keys, Esc quiet for a second */
 #include "hebkey.h"	/* the family's Hebrew keyboard: hebrew_kbd, key_char, the badge */

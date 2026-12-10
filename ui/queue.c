@@ -505,9 +505,11 @@ void queue_run(void)
 	int attempt;
 	unsigned long t0 = pf_ms();
 	int ok;
+	short event = in_event;
 	char m[120];
 	if (running || !ftp || !xfer_count(XS_WAIT))
 		return;
+	in_event = 0;
 	run_t0 = t0;
 	if (show_log)
 		queue_show_log(0);
@@ -590,6 +592,7 @@ void queue_run(void)
 		files_disconnected();
 	status(m);		/* after the lists: reading them said other things */
 	menu_update();
+	in_event = event;
 }
 
 /* ---------------- mouse and keys ---------------- */
