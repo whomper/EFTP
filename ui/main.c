@@ -443,8 +443,13 @@ void ui_poll(void)
 	   later one only with a key in the BIOS's buffer or a button down, as
 	   on a Falcon a turn that waits slowed a fast network (19 Oct 2026).
 	   Decided 29 Nov 2026: the window works while a transfer runs */
-	if (in_event)
+	if (in_event) {
+		/* the AES's turn all the same (the machine isn't held longer:
+		   a listing read inside an event, 50 ms more on a Falcon),
+		   the events kept for when this one is done */
+		evnt_multi_(MU_TIMER, 1, 1, 1, 0, msg, &ev);
 		return;
+	}
 	vq_mouse(vdi_h, &mb, &mx, &my);
 	if (aes_version() < 0x0200 || Bconstat(2) || (mb & 3))
 		wait = 1;
