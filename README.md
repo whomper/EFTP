@@ -44,9 +44,10 @@ FireBee.
 | `EFTP.PRG` | the program |
 | `EFTP.HYP` | the guide, for EHypView or ST-Guide (the Help key) |
 | `TLS.OVL`, `CACERT.PEM`, `ROOTS.DAT` | FTPS made by a TT, Falcon or FireBee itself (a Direct connection) |
+| `TLS060.OVL` | the same TLS built for the 68060 of a CT60/CT63 (in the standard package) |
 | `ICONS\EFTP.RSC`, `EFTPNV.RSC`, `EFTP.ICN`, `EFTPMK.ICN` | the desktop icon (`EFTPNV.RSC` under NVDI's own palette) |
 
-1. Copy `EFTP.PRG` and `EFTP.HYP` into a folder of their own; on a TT, Falcon or FireBee, the TLS files too.
+1. Copy `EFTP.PRG` and `EFTP.HYP` into a folder of their own; on a TT, Falcon, CT60/CT63 or FireBee, the TLS files too.
 2. Load STinG, or run MiNT with MiNTnet.
 3. Start EFTP, choose **Options > Sites** (^K), make a site and press **Connect**.
 4. Press **Help** for the guide.
@@ -58,7 +59,7 @@ Under TOS, use `FOLDR100.PRG` ([why](docs/GUIDE.md#what-you-need)), and set STin
 
 Plain FTP goes straight from the Atari to the server. For FTPS and SFTP, EFTP can go through the
 [AERA Gateway](https://github.com/whomper/AERA-Gateway) on your home network: the Atari speaks plain FTP to
-the Gateway, and the Gateway speaks FTPS or SFTP to the server. A TT, Falcon or FireBee can make an FTPS
+the Gateway, and the Gateway speaks FTPS or SFTP to the server. A TT, Falcon, CT60/CT63 or FireBee can make an FTPS
 connection itself (a Direct connection), so the Gateway is optional there. An ST needs the Gateway for FTPS,
 and every Atari needs it for SFTP. You choose either way in **Settings > Gateway**. How to set up the Gateway
 is in its [README](https://github.com/whomper/AERA-Gateway#readme).

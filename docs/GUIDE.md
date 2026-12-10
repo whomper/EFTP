@@ -42,13 +42,16 @@ are built for its ColdFire. Take the one for your Atari:
 | Your Atari        | Copy                         | Secure servers                       |
 |-------------------|------------------------------|--------------------------------------|
 | Falcon, TT        | `EFTP.PRG`, `TLS.OVL`, `CACERT.PEM`, `ROOTS.DAT` | FTPS by itself (a Direct connection), SFTP through the Gateway |
+| CT60, CT63        | `EFTP.PRG`, `TLS060.OVL`, `CACERT.PEM`, `ROOTS.DAT` | FTPS by itself (a Direct connection), SFTP through the Gateway |
 | FireBee           | `EFTP.PRG`, `TLS.OVL`, `CACERT.PEM`, `ROOTS.DAT` | FTPS by itself (a Direct connection), SFTP through the Gateway |
 | ST, STE, Mega ST  | `EFTP.PRG`                   | FTPS and SFTP through the Gateway    |
 
 `TLS.OVL` is the TLS for a Direct connection, the same file in every
 AERA program: EFTP loads it only when a Direct connection needs it, so
 an ST never does. The FireBee package's is the same TLS built for its
-ColdFire. A program from the wrong package says so and
+ColdFire. `TLS060.OVL`, in the standard package, is the same TLS built
+for the 68060 of a CT60 or CT63: on a 68060 EFTP loads it when it is
+beside `EFTP.PRG`. A program from the wrong package says so and
 goes: the standard `EFTP.PRG` on a FireBee, or the FireBee's on an ST, a
 TT or a Falcon, names the package to install. If you used `EFTPST.PRG` before, delete it: its
 settings are `EFTP.PRG`'s.
@@ -62,6 +65,7 @@ whether the desktop or another program starts it:
 EFTP.PRG      the program
 EFTP.HYP      this guide, for EHypView or ST-Guide (the Help key opens it)
 TLS.OVL       a Direct connection: the TLS, loaded when needed (TT, Falcon, FireBee)
+TLS060.OVL    the same for a CT60/CT63's 68060
 CACERT.PEM    a Direct connection: the root certificates (copy them here)
 ROOTS.DAT     a Direct connection: the same, decoded ahead of time
 EFTP.INF      settings and sites (each setting has a note above it)
@@ -79,7 +83,7 @@ changed, EFTP reads `CACERT.PEM` itself the first time (slower) and
 writes a new `ROOTS.DAT`.
 
 To update EFTP, copy the new release's `EFTP.PRG`, `EFTP.HYP`, and on a
-TT, Falcon or FireBee `TLS.OVL`, `CACERT.PEM` and `ROOTS.DAT`, from the
+TT, Falcon, CT60/CT63 or FireBee `TLS.OVL` (`TLS060.OVL` on a CT60/CT63), `CACERT.PEM` and `ROOTS.DAT`, from the
 package for your Atari, over the old ones. A FireBee that has
 `TLSFB.OVL` from an older release no longer needs it. `EFTP.INF`
 and `EFTP.KEY` stay as they are, and with them your settings, sites
@@ -209,7 +213,7 @@ Falcon, TT:  Falcon (EFTP.PRG, TLS 1.2, RSA on the DSP) ------------------------
 - **A Direct connection.** On a TT or Falcon EFTP speaks FTPS itself,
   TLS 1.2 with BearSSL, as EMail and ECal do. Switch it on with
   **Options > Direct connection** or in Settings > Gateway. It
-  needs a 68020 or better (a TT, a Falcon or a FireBee), and `TLS.OVL` and
+  needs a 68020 or better (a TT, a Falcon, a CT60/CT63 or a FireBee), and `TLS.OVL` (`TLS060.OVL` on a 68060) and
   `CACERT.PEM` next to `EFTP.PRG`, with `ROOTS.DAT` to start faster;
   EFTP loads `TLS.OVL` as you switch it on, and says so at once if it
   is missing. **Check certificates

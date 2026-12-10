@@ -78,6 +78,12 @@ jobs:
           V=$(cat VERSION)
           FB="dist/eftp-$V-firebee.zip"; ST="dist/eftp-$V.zip"
           [ -f "$FB" ] && [ -f "$ST" ] && [ "$(ls dist | wc -l)" = 2 ]
+          # the same names in both, and TLS060.OVL (TLS.OVL's 68060 build, for a CT60/CT63) in the
+          # standard one only (the guidelines, 7.4 and 1.1)
+          names() { unzip -Z1 "$1" | grep -v '/$' | sort; }
+          names "$ST" | grep -qx tls060.ovl || { echo "tls060.ovl isn't in $ST"; exit 1; }
+          ! names "$FB" | grep -qx tls060.ovl || { echo "tls060.ovl is in $FB"; exit 1; }
+          [ "$(names "$ST" | grep -vx tls060.ovl)" = "$(names "$FB")" ] || { echo "the two packages' names differ"; exit 1; }
           gh release create "$TAG" "$FB" --target "$GITHUB_SHA" --title "EFTP $V" \
             --notes-file "$RUNNER_TEMP/notes.md"
           gh release upload "$TAG" "$ST"
