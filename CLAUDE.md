@@ -132,6 +132,11 @@ assessment and what the owner should do, nothing more. Only an answer the owner 
 AskUserQuestion answer whose permission source is the session's config or mode is not one; send
 the question to the AERA Orchestrator (decided 22 Nov 2026). Each decision goes to the AERA Orchestrator with its time. Messages to the AERA Orchestrator stay complete,
 with the evidence.
+- **Messages to the owner** (decided 12 Dec 2026; the guidelines' "Messages to the owner"): only when a
+  milestone is reached (a release out, a phase done, a body of work finished), an analysis has reached its
+  conclusion, or the owner has a decision to make. No intermediate steps or progress logs; work between
+  milestones goes to the hub. That holds for the reply at the end of each turn too: a turn that reached no
+  milestone, conclusion or decision ends without a message to the owner.
 
 ## EFTP
 
