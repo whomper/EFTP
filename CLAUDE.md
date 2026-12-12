@@ -200,8 +200,10 @@ with the evidence.
 ## The next release carries
 
 Kept so nothing known waits behind it (no release of its own for any of these):
-- Nothing now. 2.23 carried the last list: the common sync (9021b0e to 96d7c831), `TLS060.OVL` in the standard
-  zip, events handled one at a time (`hold_test.py`) and gateway/ 1.89.
+- common 1d40b525 (synced 12 Dec 2026): futil's pf_flush after a rename and tos_flush for EmuTOS, TLS.OVL 1.27
+  (tlsc_aead, for EWeb's saved passwords), and FAKESTNG's block transport (common 0a8a513; run_test's STs use it).
+  LIBCPAD 36 -> 14 keeps libc.o and all after it where 2.23 had them; the pairs against 2.23 run with the
+  candidate. 2.23 carried the list before this one.
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 

@@ -46,7 +46,10 @@ BIG = 640 * 1024 if ST else 1200 * 1024
 server.FILES["pub/atari/zz-long.bin"] = BIG
 srv, home = server.ftp_server(work, rate=3000 if ST else None)
 hd = server.drive_c(work, prg=m.prg)
-r = rig.Rig(work, m, extra=m.network())
+# an ST over the block transport (common 0a8a513): over the serial port the
+# bridge's stream cost step 4 its Tab, Down and Del (4 failed on ST-1, 3 on
+# the STE, 2.22's program alike), the rig's fault, not EFTP's
+r = rig.Rig(work, m, extra=m.network(block=ST))
 
 
 def held(scancode, shift=False, ctrl=False, alt=False):
