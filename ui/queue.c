@@ -111,12 +111,22 @@ typedef struct {
 	char left[24];		/* "2 min left" for the whole run, or "" */
 } RUNSUM;
 
+static unsigned long left_at, left_run;
+static unsigned long last_status;	/* when the info line was last set */
+static long left_k = -1;
+static char left_shown[24];
+
 /* the files of this run: the ones waiting and the ones it started.
    The time left is what is still to come at the speed so far, counted
-   from the first file (listing the folders takes no bytes) */
+   from the first file (listing the folders takes no bytes). It changes
+   every 10 seconds, or with the file: each new text has the AES draw the
+   window's info line, and TOS 4.04's AES crashed there once in a download
+   (29 Oct 2026: its stack written from outside it). The info line and the
+   Transfers header show this one figure (they differed by 5 s, 12 Dec
+   2026); the rows keep each file's time to the second */
 static void run_sum(RUNSUM *r)
 {
-	long i, rest = 0, bps, secs;
+	long i, rest = 0, bps = 0, secs;
 	unsigned long first = 0, ms;
 	r->k = r->all = r->bdone = r->btotal = 0;
 	r->left[0] = 0;
@@ -145,14 +155,22 @@ static void run_sum(RUNSUM *r)
 			rest += size - x->done;
 	}
 	ms = first ? pf_ms() - first : 0;
-	if (ms < 3000 || r->bdone <= 0 || rest <= 0)
-		return;
 	/* bytes * 1000 would overflow past 2 MB: then by whole seconds */
-	bps = r->bdone < 2000000L ? (long)(r->bdone * 1000L / (long)ms) : (long)(r->bdone / (long)(ms / 1000UL));
-	if (bps <= 0)
-		return;
-	secs = rest / bps + 1;
-	left_fmt(secs, r->left, sizeof(r->left));
+	if (ms >= 3000 && r->bdone > 0 && rest > 0)
+		bps = r->bdone < 2000000L ? (long)(r->bdone * 1000L / (long)ms) : (long)(r->bdone / (long)(ms / 1000UL));
+	if (bps > 0) {
+		secs = rest / bps + 1;
+		left_fmt(secs, r->left, sizeof(r->left));
+	}
+	if (r->k != left_k || run_t0 != left_run || (!left_shown[0] && r->left[0]) ||
+	    pf_ms() - left_at >= 10000UL) {
+		str_copy(left_shown, r->left, sizeof(left_shown));
+		left_k = r->k;
+		left_run = run_t0;
+		left_at = pf_ms();
+		last_status = 0;	/* the info line with it */
+	}
+	str_copy(r->left, left_shown, sizeof(r->left));
 }
 
 /* ---------------- titles ---------------- */
@@ -403,10 +421,6 @@ static void draw(WIN *w, GRECT *clip)
 
 /* ---------------- updates from the queue ---------------- */
 
-static unsigned long last_status, left_at, left_run;
-static long left_k = -1;
-static char left_shown[24];
-
 static void progress_status(long i)
 {
 	XITEM *x = &xq[i];
@@ -417,21 +431,9 @@ static void progress_status(long i)
 		status(t);
 		return;
 	}
-	run_sum(&r);
-	/* the time left here changes every 10 seconds, or with the file: each
-	   new text has the AES draw the window's info line, and TOS 4.04's
-	   AES crashed there once in a download (Erez, 29 Oct 2026: its
-	   stack written from outside it). The Transfers pane keeps the
-	   time to the second */
-	if (r.k != left_k || run_t0 != left_run || (!left_shown[0] && r.left[0]) ||
-	    pf_ms() - left_at >= 10000UL) {
-		str_copy(left_shown, r.left, sizeof(left_shown));
-		left_k = r.k;
-		left_run = run_t0;
-		left_at = pf_ms();
-	}
+	run_sum(&r);		/* the time left as the Transfers header shows it */
 	snprintf(t, sizeof(t), "%s %s  -  file %s/%s%s%s   (Esc stops)", x->dir == XD_UP ? "Uploading" : "Downloading",
-		 x->disp, num(r.k), num(r.all), left_shown[0] ? ", " : "", left_shown);
+		 x->disp, num(r.k), num(r.all), r.left[0] ? ", " : "", r.left);
 	status(t);
 }
 
@@ -474,11 +476,13 @@ void queue_changed(long i)
 			win_redraw_lines(&w_queue, i, 1);
 		}
 		last_run = xq[i].state == XS_RUN ? i : -1;
+		queue_titles();
+		/* the header first: when its time left changed, the info line
+		   with it, not up to 400 ms later */
 		if (xq[i].state == XS_RUN && pf_ms() - last_status > 400) {
 			last_status = pf_ms();
 			progress_status(i);
 		}
-		queue_titles();
 	}
 	if (running)
 		ui_poll();

@@ -204,6 +204,9 @@ Kept so nothing known waits behind it (no release of its own for any of these):
   (tlsc_aead, for EWeb's saved passwords), and FAKESTNG's block transport (common 0a8a513; run_test's STs use it).
   LIBCPAD 36 -> 14 keeps libc.o and all after it where 2.23 had them; the pairs against 2.23 run with the
   candidate. 2.23 carried the list before this one.
+- One time left (12 Dec 2026): the info line and the Transfers header said 21 s and 16 s in one download; both
+  now show run_sum's figure, changed every 10 s or with the file, the info line redrawn with it. run_test's 4b
+  reads both from memory through Hatari's debugger (the program before it: 19 s / 9 s, failed). QUEUEPAD 14 -> 242.
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 

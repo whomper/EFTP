@@ -17,9 +17,16 @@ queue. In Hatari, connected to the test server's /pub/atari:
      within seconds, nothing of demos asked for (Stop wins while files
      are added).
 
+Between 4 and 5, the info line and the Transfers header give the same
+time left (they said 21 s and 16 s, 12 Dec 2026): both read from EFTP's
+memory through Hatari's debugger, with build/eftp.elf's symbols
+(EFTP_ELF=, the ELF of the EFTP.PRG under test).
+
     run_test.py WORKDIR [MACHINE]    (Xvfb, xdotool, pip install pyftpdlib)
 """
 import os
+import re
+import subprocess
 import sys
 import time
 
@@ -107,6 +114,40 @@ def press(x, y):
     r.move(0, 0)
     time.sleep(0.5)
     r.drag(x, y, x, y, 0.3)
+
+
+ELF = os.environ.get("EFTP_ELF", os.path.join(os.path.dirname(__file__), "..", "..", "build", "eftp.elf"))
+
+
+def peek(*names):
+    """each named variable's bytes, as Hatari's debugger dumps them
+    (name, count pairs); the symbols are the ELF's, from the program's TEXT"""
+    hlog = os.path.join(work, "hatari.log")
+    at = os.path.getsize(hlog)
+    for name, count in names:
+        r.cmd("hatari-debug", "m", name, str(count))
+    time.sleep(1.5)
+    out = open(hlog, "rb").read()[at:].decode("latin-1")
+    got = []
+    for block in out.split("> m ")[1:]:
+        b = bytearray()
+        for line in block.splitlines():
+            g = re.match(r"[0-9A-Fa-f]{8}: ((?:[0-9a-fA-F]{2} )+)", line)
+            if g:
+                b += bytes(int(h, 16) for h in g.group(1).split())
+        got.append(bytes(b))
+    return got
+
+
+def time_left():
+    """the time left in the info line and in the Transfers header"""
+    got = peek(("main_info", 120), ("w_queue", 320))
+    if len(got) < 2:
+        return None, None
+    info = got[0].split(b"\0")[0].decode("latin-1")
+    head = [t.decode("latin-1") for t in got[1].split(b"\0") if re.search(rb"\d+/\d+ files?", t)]
+    left = lambda t: (re.findall(r"\d+ (?:s|min|h \d+ min) left", t) or [""])[0]
+    return left(info), left(head[0] if head else "")
 
 
 def differ(a, b, box):
@@ -202,6 +243,26 @@ try:
         gone = r.shot("4-removed")
         d = differ(chosen, gone, state)
     check(d > 0.01, "4: the games row says Removed (%.1f %% of its state changed)" % (100 * d))
+
+    # 4b. the info line and the Transfers header: one time left
+    syms = os.path.join(work, "eftp.nm")
+    with open(syms, "w") as f:
+        f.writelines(l for l in subprocess.run(["nm", "-n", ELF], capture_output=True, text=True).stdout
+                     .splitlines(True) if len(l.split()) == 3)
+    r.cmd("hatari-debug", "symbols", syms, "TEXT", "TEXT", "TEXT")
+    time.sleep(1)
+    seen = []
+    for _ in range(3):
+        a, b = time_left()
+        if a != b:                                      # the debugger stopped it between the two
+            time.sleep(0.5)
+            a, b = time_left()
+        seen.append((a, b))
+        time.sleep(3 * PAUSE)
+    check(all(a and a == b for a, b in seen),
+          "4b: the info line and the Transfers header, one time left (%s)" %
+          ", ".join("%s / %s" % (a or "none", b or "none") for a, b in seen))
+    check(os.path.getsize(part) < os.path.getsize(sting), "4b: still running")
 
     # 5. the end
     check(wait_for(lambda: os.path.exists(part) and os.path.getsize(part) == os.path.getsize(sting)
