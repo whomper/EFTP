@@ -205,15 +205,8 @@ with the evidence.
 ## The next release carries
 
 Kept so nothing known waits behind it (no release of its own for any of these):
-- common 1d40b525 (synced 12 Dec 2026): futil's pf_flush after a rename and tos_flush for EmuTOS, TLS.OVL 1.27
-  (tlsc_aead, for EWeb's saved passwords), and FAKESTNG's block transport (common 0a8a513; run_test's STs use it).
-  LIBCPAD 36 -> 14 keeps libc.o and all after it where 2.23 had them; the pairs against 2.23 run with the
-  candidate. 2.23 carried the list before this one.
-- One time left (12 Dec 2026): the info line and the Transfers header said 21 s and 16 s in one download; both
-  now show run_sum's figure, changed every 10 s or with the file, the info line redrawn with it. run_test's 4b
-  reads both from memory through Hatari's debugger (the program before it: 19 s / 9 s, failed). QUEUEPAD 14 -> 242.
-- The guide against the program (help-file audit, 12 Dec 2026; d3aed2595): nine gaps fixed, docs only; EFTP.HYP
-  is rebuilt in the release.
+- Nothing now. 2.24 carried the last list: the common sync (9b0765b to 1d40b525), one time left in the info line
+  and the Transfers header, and the guide against the program (help-file audit).
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 
