@@ -200,22 +200,8 @@ with the evidence.
 ## The next release carries
 
 Kept so nothing known waits behind it (no release of its own for any of these):
-- common 9021b0e or later: panebar's arrow_held watches the button through the 250 ms pause (on an ST a quick
-  second click on the Atari pane's or Transfers' arrows moved one row too many; 2.22 has it), and gem_emu.c
-  reads the clock only when its rule can use it.
-- common adf3a81e or later (common branch 203b77ef): text_fx's bold uses the VDI's past 8 planes (black bold on
-  white vanished on a packed screen); row 5 at 16 and 32 bits shows EFTP's bold text drawn.
-- common branch 96d7c831 or later: the About box's own bold past 8 planes (817007f9), fVDI's 24-bit pixel order in
-  tcpix.c (c384dd2d); row 5's rig reads its disk back and finds a CRASH.LOG only since 030c884d, so 2.23's row 5
-  runs on a rig at or after it.
-- `TLS060.OVL` in the standard zip (common 3cff9b5a or later, `common/tlsovl/tls060.ovl`): copied to `binary/`
-  as tls.ovl is, in the Makefile's DIST and the release workflow's check, then section 8's row ticked.
-- Events handled one at a time (found by the 2.23 gate's run_test on ST-1; 2.19 to 2.22 have it): a key held while
-  a run went (Ctrl+T repeating) nested a poll inside each event until the 24 KB stack ran over the AES's parameter
-  block and TOS ended EFTP with "Illegal AES function call", on an ST and a Falcon alike; `hold_test.py` is its case.
-- gateway/ 1.89 (1.88 on main since 23831b987, 1.89 since f424eef85, the whole subtree; `make itest` passed): eftpgate's control connections with
-  TCP_NODELAY (`disable_nagle_algorithm`), so a 226 no longer waits for the Atari's delayed ACK of the 150, about
-  40 ms or STinG's delayed-ACK time on every LIST, RETR and STOR; agreed with AERA-Gateway on 9 Dec 2026.
+- Nothing now. 2.23 carried the last list: the common sync (9021b0e to 96d7c831), `TLS060.OVL` in the standard
+  zip, events handled one at a time (`hold_test.py`) and gateway/ 1.89.
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 
