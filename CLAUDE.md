@@ -210,6 +210,9 @@ Kept so nothing known waits behind it (no release of its own for any of these):
   runs on a rig at or after it.
 - `TLS060.OVL` in the standard zip (common 3cff9b5a or later, `common/tlsovl/tls060.ovl`): copied to `binary/`
   as tls.ovl is, in the Makefile's DIST and the release workflow's check, then section 8's row ticked.
+- Events handled one at a time (found by the 2.23 gate's run_test on ST-1; 2.19 to 2.22 have it): a key held while
+  a run went (Ctrl+T repeating) nested a poll inside each event until the 24 KB stack ran over the AES's parameter
+  block and TOS ended EFTP with "Illegal AES function call", on an ST and a Falcon alike; `hold_test.py` is its case.
 - gateway/ 1.89 (1.88 on main since 23831b987, 1.89 since f424eef85, the whole subtree; `make itest` passed): eftpgate's control connections with
   TCP_NODELAY (`disable_nagle_algorithm`), so a 226 no longer waits for the Atari's delayed ACK of the 150, about
   40 ms or STinG's delayed-ACK time on every LIST, RETR and STOR; agreed with AERA-Gateway on 9 Dec 2026.

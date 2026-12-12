@@ -334,7 +334,28 @@ static void notify_show(short id, short button)
  * windows are redrawn, and Esc, Undo or the Stop button stop it. */
 static unsigned long esc_quiet_until;	/* keys_flush(); 0: none */
 
+/* An event is handled whole before the next is taken: what it does
+   (files added, rows removed) redraws the queue, which polls while a run
+   goes, and an event handled in there went one level deeper each time.
+   Ctrl+T held while a run went (the key repeating, each repeat putting the
+   waiting files at its end again) took the 24 KB stack past its end, over
+   the AES's parameter block, and TOS ended EFTP with "Illegal AES function
+   call", on an ST and a Falcon alike (2.19 to 2.22). in_event says one
+   is being handled: ui_poll then returns, and idle() only waits. A run
+   started from an event (queue_run) sets it to 0 while it goes, so its
+   window works and Stop stops it, as before */
+short in_event;
+
+static void handle_event(short which, short *msg, AEVENT *ev);
+
 static void handle_poll_event(short which, short *msg, AEVENT *ev)
+{
+	in_event++;
+	handle_event(which, msg, ev);
+	in_event--;
+}
+
+static void handle_event(short which, short *msg, AEVENT *ev)
 {
 	if ((which & MU_MESAG) && notify_message(msg))
 		which &= ~MU_MESAG;	/* BGEM.NG's */
@@ -422,6 +443,13 @@ void ui_poll(void)
 	   later one only with a key in the BIOS's buffer or a button down, as
 	   on a Falcon a turn that waits slowed a fast network (19 Oct 2026).
 	   Decided 29 Nov 2026: the window works while a transfer runs */
+	if (in_event) {
+		/* the AES's turn all the same (the machine isn't held longer:
+		   a listing read inside an event, 50 ms more on a Falcon),
+		   the events kept for when this one is done */
+		evnt_multi_(MU_TIMER, 1, 1, 1, 0, msg, &ev);
+		return;
+	}
 	vq_mouse(vdi_h, &mb, &mx, &my);
 	if (aes_version() < 0x0200 || Bconstat(2) || (mb & 3))
 		wait = 1;
@@ -489,6 +517,10 @@ static void idle(void)
 		return;
 	}
 	idle_report();
+	if (in_event) {
+		evnt_multi_(MU_TIMER, 1, 1, 1, 5, msg, &ev);
+		return;
+	}
 	which = evnt_multi_(MU_MESAG | MU_KEYBD | MU_BUTTON | MU_TIMER, 1, 1, 1, 5, msg, &ev);
 	if (which & ~MU_TIMER)
 		handle_poll_event(which, msg, &ev);

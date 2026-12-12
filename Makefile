@@ -196,7 +196,8 @@ $(OBJDIR)/offpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # the Transfers header's fill_forget (28 Nov 2026): the code after it at its
 # 2.17 place modulo 256, as the speed rig measured it (202 with common
 # 7029ef0; 64 with abd43e5, whose growth put queue.o itself 650 higher)
-QUEUEPAD := 122
+# main.o 88 and queue.o 20 bytes longer for the event guard (10 Dec 2026): 122 -> 14
+QUEUEPAD := 14
 # after setair.o, the last object (Settings' row of air, decided 2 Dec
 # 2026): the read-only data, the data and the BSS after the code at their
 # 2.19 places modulo 256, as the code is (dialogs.c's AIR_SKIP); without
@@ -362,6 +363,8 @@ $(OBJDIR)/replay_%: tests/fuzz/fuzz_%.c $(HOSTSRC) $(HDRS) $(HOSTLIB) $(REPLAYSR
 LOADMAX := 581632
 test: $(OBJDIR)/unit $(addprefix $(OBJDIR)/replay_,$(FUZZERS)) $(OBJDIR)/eftp.elf build/prof/EFTP.PRG binary/eftp.prg
 	$(OBJDIR)/unit
+	python3 tests/corpus/mklistings.py $(OBJDIR)/corpus
+	$(OBJDIR)/unit --corpus $(OBJDIR)/corpus
 	@for f in $(FUZZERS); do \
 	  $(OBJDIR)/replay_$$f tests/fuzz/seeds/$$f $$(ls -d tests/fuzz/found/$$f 2>/dev/null) || exit 1; \
 	done

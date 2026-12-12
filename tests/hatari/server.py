@@ -13,7 +13,7 @@ import sys
 import threading
 
 from pyftpdlib.authorizers import DummyAuthorizer
-from pyftpdlib.handlers import FTPHandler
+from pyftpdlib.handlers import FTPHandler, ThrottledDTPHandler
 from pyftpdlib.servers import FTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,7 +38,10 @@ FILES = {
 LOCAL = {"README.TXT": 1200, "NOTES.TXT": 3000, "GAMES/XENON2.PRG": 90000, "DEMOS/": 0}
 
 
-def ftp_server(work):
+def ftp_server(work, rate=None):
+    """the test server in a thread; rate, in bytes a second, holds each data
+    connection to it (pyftpdlib's ThrottledDTPHandler), sent 1 KB at a time
+    so the line has its pauses all along, not a burst and then a wait"""
     home = os.path.join(work, "ftphome")
     shutil.rmtree(home, ignore_errors=True)
     os.makedirs(os.path.join(home, "incoming"))
@@ -55,6 +58,11 @@ def ftp_server(work):
     Handler.authorizer = auth
     Handler.banner = "Welcome to the Atari test FTP server"
     Handler.passive_ports = range(30000, 30100)
+    if rate:
+        class Slow(ThrottledDTPHandler):
+            read_limit = write_limit = rate
+            ac_out_buffer_size = ac_in_buffer_size = 1024
+        Handler.dtp_handler = Slow
     logging.basicConfig(filename=os.path.join(work, "ftpd.log"), level=logging.INFO)
     srv = FTPServer(("127.0.0.1", PORT), Handler)
     threading.Thread(target=srv.serve_forever, kwargs={"timeout": 0.2}, daemon=True).start()

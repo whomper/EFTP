@@ -5,7 +5,7 @@
 view moves, files go to the run's end, and waiting ones come out of the
 queue. In Hatari, connected to the test server's /pub/atari:
 
-  1. zz-long.bin (1.2 MB; 400 KB on an ST) down: while it runs,
+  1. zz-long.bin (1.2 MB; 640 KB on an ST) down: while it runs,
   2. the Atari's pane, clicked and Down pressed 14 times, scrolls (its
      first row isn't what it was);
   3. index.html and then the games folder, chosen on the server and sent
@@ -36,10 +36,15 @@ print("on %s, %s" % (m.describe(), m.prg), flush=True)
 if m.screen not in ("mono", "ttmed", "16", "256", "65536"):
     sys.exit("run_test.py: %s's %s screen isn't one this test knows" % (m.name, m.screen))
 # the long one: a made-up file, last in /pub/atari, long enough for steps
-# 2 to 4 (the Falcons take about 14 KB/s through the rig, the ST 2)
-BIG = 400 * 1024 if m.name in ("ST", "ST-1", "STE") else 1200 * 1024
+# 2 to 4 (the Falcons take about 14 KB/s through the rig, the ST 3-4). On an
+# ST the server holds the data to 3 KB/s: since common 9b0765b FAKESTNG
+# takes a frame's bytes in a run, and with the serial line busy without a
+# break the ST lost key presses (the IKBD's ACIA overran; 2.22's program
+# too), which is the rig's, not EFTP's: a real ST's network has its pauses
+ST = m.name in ("ST", "ST-1", "STE")
+BIG = 640 * 1024 if ST else 1200 * 1024
 server.FILES["pub/atari/zz-long.bin"] = BIG
-srv, home = server.ftp_server(work)
+srv, home = server.ftp_server(work, rate=3000 if ST else None)
 hd = server.drive_c(work, prg=m.prg)
 r = rig.Rig(work, m, extra=m.network())
 

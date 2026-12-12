@@ -526,8 +526,69 @@ static void test_inf_on_change(void)
 	rmdir(dir);
 }
 
-int main(void)
+/* the corpus (tests/corpus/mklistings.py, guidelines 1.7): each listing
+   in DIR parsed whole with the core's parser, its entries, folders and
+   first and last names as MANIFEST has them */
+static void test_corpus(const char *dir)
 {
+	char path[512], line[1024], file[128], parser[8], ends[600];
+	FILE *man, *f;
+	int utf8;
+	long want, wdirs;
+	snprintf(path, sizeof(path), "%s/MANIFEST", dir);
+	man = fopen(path, "r");
+	CHECK(man != NULL);
+	if (!man)
+		return;
+	while (fgets(line, sizeof(line), man)) {
+		FLIST l;
+		long i, dirs = 0;
+		char *bar, *nl;
+		if (sscanf(line, "%127s %7s %d %ld %ld %599[^\n]", file, parser, &utf8, &want, &wdirs, ends) != 6)
+			continue;
+		bar = strchr(ends, '|');
+		CHECK(bar != NULL);
+		if (!bar)
+			continue;
+		*bar++ = 0;
+		snprintf(path, sizeof(path), "%s/%s", dir, file);
+		f = fopen(path, "r");
+		CHECK(f != NULL);
+		if (!f)
+			continue;
+		flist_init(&l);
+		while (fgets(line, sizeof(line), f)) {
+			if ((nl = strpbrk(line, "\r\n")) != NULL)
+				*nl = 0;
+			if (!strcmp(parser, "mlsd"))
+				ftp_parse_mlsd(&l, line, utf8);
+			else
+				ftp_parse_list(&l, line, ct_make(2026, 12, 10, 12, 0), utf8);
+		}
+		fclose(f);
+		for (i = 0; i < l.n; i++)
+			dirs += l.e[i].type == FE_DIR;
+		if (l.n != want || dirs != wdirs || !l.n || strcmp(l.e[0].name, ends) || strcmp(l.e[l.n - 1].name, bar)) {
+			checks++;
+			fails++;
+			printf("FAIL corpus %s: %ld entries (want %ld), %ld folders (want %ld), \"%s\" .. \"%s\"\n", file,
+			       l.n, want, dirs, wdirs, l.n ? l.e[0].name : "", l.n ? l.e[l.n - 1].name : "");
+		} else {
+			checks++;
+			printf("ok   corpus %s: %ld entries, %ld folders\n", file, l.n, dirs);
+		}
+		flist_free(&l);
+	}
+	fclose(man);
+}
+
+int main(int argc, char **argv)
+{
+	if (argc == 3 && !strcmp(argv[1], "--corpus")) {
+		test_corpus(argv[2]);
+		printf("%d checks, %d failed\n", checks, fails);
+		return fails != 0;
+	}
 	test_unix();
 	test_dos();
 	test_mlsd();
