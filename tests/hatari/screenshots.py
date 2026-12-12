@@ -67,7 +67,7 @@ SHOW_SERVER = {
     "pub/atari/games/asteroid-belt.zip": 150000, "pub/atari/music/chiptunes-vol1.zip": 600000,
     "pub/atari/pictures/harbour-at-dusk.png": 46000, "pub/atari/pictures/pixel-garden.gif": 31000,
     "pub/atari/pictures/red-kite.png": 52000, "pub/atari/pictures/snowy-peaks.png": 61000,
-    "pub/atari/chiptunes-2.zip": 1900000, "pub/atari/paint-1.4.zip": 310000,
+    "pub/atari/chiptunes-2.zip": 6300000, "pub/atari/paint-1.4.zip": 310000,
     "pub/atari/index.html": 2400, "pub/atari/readme.txt": 1800,
     "pub/atari/starfield.prg": 64000, "pub/atari/sunset.png": 220000,
 }
@@ -112,7 +112,10 @@ def showcase():
     os.makedirs(work, exist_ok=True)
     m = rig.machine("Falcon-4:256", work)
     print("showcase on %s, %s" % (m.describe(), m.prg), flush=True)
-    srv, home = server.ftp_server(work)
+    # the server at 180 KB/s, a real Falcon's network card's rate, and FAKESTNG
+    # over the block transport (common 0a8a513): over the serial port Hatari's
+    # Falcon takes about 65 KB/s in and sends 7, and the rows would say so
+    srv, home = server.ftp_server(work, rate=int(os.environ.get("SHOW_RATE", "180000")) or None)
     shutil.rmtree(os.path.join(home, "pub", "atari"))
     for p, size in SHOW_SERVER.items():
         os.makedirs(os.path.dirname(os.path.join(home, p)), exist_ok=True)
@@ -127,7 +130,7 @@ def showcase():
         os.makedirs(os.path.dirname(os.path.join(hd, p)) or hd, exist_ok=True)
         with open(os.path.join(hd, p), "wb") as f:
             f.write(os.urandom(size))
-    r = rig.Rig(work, m, extra=m.network())
+    r = rig.Rig(work, m, extra=m.network(block=True))
     try:
         time.sleep(30)
         r.ctrl("k")
@@ -155,7 +158,7 @@ def showcase():
         r.click(240, 73)
         time.sleep(2)
         r.move(400, 230)                       # the pointer into the server's pane, clear of the menus
-        time.sleep(int(os.environ.get("SHOW_WAIT", "45")))
+        time.sleep(int(os.environ.get("SHOW_WAIT", "15")))
         pic = unpointed(r, "showcase")
         pic.convert("P", palette=Image.ADAPTIVE, colors=256).save(os.path.join(DOCS, "screenshot.png"),
                                                                     optimize=True)
