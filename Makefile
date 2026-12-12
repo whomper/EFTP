@@ -174,7 +174,8 @@ $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 XFERPAD  := 148
 FILESPAD := 158
 WINPAD   := 154
-LIBCPAD := 36
+# common 177998e (12 Dec 2026): futil's pf_save 22 bytes longer (pf_flush), LIBCPAD 36 -> 14
+LIBCPAD := 14
 ATPAD   := 38
 # common 9b0765b: net_tos.o +18 and tls_ovl.o +116 bytes (UIPAD 176 -> 42)
 UIPAD   := 42
