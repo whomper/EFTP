@@ -1,12 +1,12 @@
 # EFTP user guide
 
 EFTP is an FTP program for the Atari ST, STE, Mega ST/STE, TT and
-Falcon. It copies files and whole folders between your Atari and an FTP
+Falcon, a Falcon with a CT60/CT63, and the FireBee. It copies files and whole folders between your Atari and an FTP
 server, both ways, and looks after the details a modern FTP program
 does: resuming a transfer that stopped, names TOS can take, the files'
 dates, text and binary files. Secure servers too: FTPS (FTP over TLS)
 and SFTP (over SSH), through the Gateway on your home network, or
-FTPS by the Falcon itself.
+FTPS by a TT, Falcon or FireBee itself.
 
 ## What you need
 
@@ -35,8 +35,8 @@ FTPS by the Falcon itself.
 
 The files are in the latest release on EFTP's GitHub page
 (github.com/whomper/EFTP/releases), in two packages with the same names
-in them: `EFTP-x.y.zip` for the ST, STE, TT and Falcon, and
-`EFTP-x.y-FIREBEE.zip` for the FireBee, whose `EFTP.PRG` and `TLS.OVL`
+in them: `eftp-x.y.zip` for the ST, STE, TT and Falcon (a CT60/CT63
+too), and `eftp-x.y-firebee.zip` for the FireBee, whose `EFTP.PRG` and `TLS.OVL`
 are built for its ColdFire. Take the one for your Atari:
 
 | Your Atari        | Copy                         | Secure servers                       |
@@ -113,7 +113,9 @@ One window, like a modern FTP program:
   Upload and Download with arrows in the colours files go in (terracotta
   up to the server, green down to the Atari), the server's name with a
   light that is green while connected, and Stop, red while a transfer
-  runs. Rest the mouse on a button to see what it does.
+  runs. Rest the mouse on a button to see what it does. In a narrow
+  window the buttons say Open (Close), Up and Down, and "Offline" stands
+  for "Not connected".
 - **This Atari** on the left: the folder you're in, folders first with
   amber folder icons, then the files with their size and date; the
   header says how many there are and how much room the drive has left.
@@ -127,8 +129,9 @@ One window, like a modern FTP program:
   its header says how many files and bytes have gone of all of them,
   and the time left for the whole transfer.
 - **The info line** under the title: what EFTP is doing (in a transfer,
-  the time left every 10 seconds; the Transfers header has it to the
-  second), and at the end of a transfer how much went in what time.
+  the time left, the same as the Transfers header's, which changes every
+  10 seconds or with the next file; each row in Transfers has its own
+  file's time to the second), and at the end of a transfer how much went in what time.
 
 The dividers between the panes can be dragged, the size box is at the
 bottom right, and EFTP remembers both. The pane you clicked last has the
@@ -155,12 +158,12 @@ it and press Connect.
 |----------------|------------------------------------------------------------------|
 | Name           | a name for the list, e.g. "Atari archive"                        |
 | Server, Port   | the server's name (ftp.example.org) or IP address, port 21 as a rule |
-| Protocol       | FTP; FTPS (AUTH TLS, port 21), FTPS implicit (port 990), or SFTP (port 22): see Secure servers; choosing one sets its usual port |
+| FTP, FTPS, FTPS 990, SFTP | the four buttons under Port: FTP; FTPS (AUTH TLS, port 21); FTPS 990 (implicit TLS, port 990); SFTP (port 22): see Secure servers; choosing one sets its usual port |
 | Log in anonymously | for public archives; no user or password needed                |
 | User, Password | your login; the eye button shows the password                    |
 | Server folder  | where to start on the server, e.g. `/pub/atari`; empty: where the login starts |
 | Atari folder   | where to start on the Atari, e.g. `D:\DOWNLOAD`; the `...` button picks it with the file selector |
-| Files go       | by type (text files as text, see below), all as text, or all binary |
+| Files go       | By type (text files as text, see below), As text (all of them), or Binary (all of them) |
 
 New, Copy and Del under the list add, copy and remove sites; Save keeps
 the changes without connecting, Cancel forgets them. Passwords are kept
@@ -195,7 +198,7 @@ like EMail and ECal:
 
 ```
 any Atari:   Atari (EFTP) --plain FTP, home LAN--> the Gateway (eftpgate.py) --FTPS or SFTP--> the server
-Falcon, TT:  Falcon (EFTP.PRG, TLS 1.2, RSA on the DSP) --------------------------------FTPS--> the server
+TT, Falcon, FireBee:  EFTP.PRG (TLS 1.2; a Falcon: RSA on the DSP) ---------------------FTPS--> the server
 ```
 
 - **Through the Gateway.** The AERA Gateway, on your home network,
@@ -210,7 +213,7 @@ Falcon, TT:  Falcon (EFTP.PRG, TLS 1.2, RSA on the DSP) ------------------------
   changes. Everything else is as with FTP: resuming, dates, text files
   (the Gateway turns their line ends for SFTP servers, which have no text
   mode), permissions.
-- **A Direct connection.** On a TT or Falcon EFTP speaks FTPS itself,
+- **A Direct connection.** On a TT, Falcon or FireBee EFTP speaks FTPS itself,
   TLS 1.2 with BearSSL, as EMail and ECal do. Switch it on with
   **Options > Direct connection** or in Settings > Gateway. It
   needs a 68020 or better (a TT, a Falcon, a CT60/CT63 or a FireBee), and `TLS.OVL` (`TLS060.OVL` on a 68060) and
@@ -223,8 +226,9 @@ Falcon, TT:  Falcon (EFTP.PRG, TLS 1.2, RSA on the DSP) ------------------------
   for them, which saves the slow part of the handshake (and which many
   servers insist on).
 
-Give the site its real server name and choose its Protocol in Options >
-Sites; EFTP decides the way from the Protocol and the settings. The
+Give the site its real server name and press its button (FTPS, FTPS 990
+or SFTP) in Options > Sites; EFTP decides the way from that and the
+settings. The
 status line says which: "Connected to ftp.example.org - TLS 1.2,
 ECDHE-RSA, ChaCha20-Poly1305", or "... through the Gateway - SFTP", and the
 server's name in the toolbar shows it in its tooltip.
@@ -379,7 +383,11 @@ connection goes in the middle of a transfer, EFTP connects again by
 itself and goes on the same way.
 
 **Transfers > Clear the finished ones** and **Clear the list** tidy the
-list; Del removes the selected rows, and so does their right-click menu.
+list; when files are still waiting, Clear the list asks first: "Take the
+waiting files off the list too?" (Clear or Cancel). Del removes the
+selected rows, and so does their right-click menu. Quit asks the same
+way when files are still waiting: "Some files are still waiting to be
+transferred. Quit anyway?" (Quit or Cancel).
 
 ## Text and binary
 
@@ -444,7 +452,7 @@ Settings itself holds only the settings.
 - **Connection**: the time zone, how long to wait for the server (10
   to 600 seconds), and how often to keep the line open
 - **Gateway**: *Direct connection: TLS on this Atari (68020 or better)*
-  makes the FTPS connection on a TT, Falcon or FireBee itself; it needs
+  makes the FTPS connection on a TT, Falcon, CT60/CT63 or FireBee itself; it needs
   TLS.OVL and CACERT.PEM beside EFTP.PRG. *Check certificates on the
   DSP* lets a Falcon's DSP do that part of the work. *Through the
   Gateway*: the Gateway's address and port (2121). SFTP always goes
@@ -476,13 +484,13 @@ end of the toolbar (left of Stop) and of a dialog's title.
 |----------------|------------------------------------------------|
 | ^K / ^D        | the Site Manager / disconnect                  |
 | ^T             | upload or download what is selected            |
-| Up, Down       | the file above or below (Shift: a page)        |
+| Up, Down       | the file above or below (Shift: a page); in Transfers the row above or below (Shift: one more) |
 | Clr/Home       | the first file (Shift: the last)               |
 | Return         | open the folder, send the file                 |
 | Backspace      | the folder up                                  |
 | Tab            | the next pane                                  |
 | ^N / ^E        | new folder / rename                            |
-| Del            | delete                                         |
+| Del            | delete; in Transfers: take the selected waiting rows out |
 | ^I             | permissions                                    |
 | ^A             | select all                                     |
 | ^C             | copy the names of the files chosen             |
@@ -495,6 +503,9 @@ end of the toolbar (left of Stop) and of a dialog's title.
 | Space          | in a dialog: tick the tick, open the choice, press the button with the ring |
 | Arrows         | in a dialog: the next radio button; Up, Down the page or the site in a list, else the next control |
 | Space          | select the file under the cursor and move on   |
+| a letter       | to the name that starts with it                |
+| Shift+click    | one more                                       |
+| Control+click  | a range                                        |
 | Insert         | the file's menu, as a right click on it         |
 | ^L             | server messages / transfers                    |
 | ^,             | Settings                                       |
@@ -510,8 +521,13 @@ Undo or the Stop button stops it.
 
 ## When something goes wrong
 
+- **"No network: EFTP needs STinG (or MiNTnet) to be loaded."**: start
+  STinG (or MiNTnet) first, from the AUTO folder, and EFTP after it.
 - **"Can't connect"**: is STinG (or MiNTnet) loaded and working? Try the
   server's IP address instead of its name. Check the port.
+- **"The folder ... isn't there"**: the site's Server folder doesn't
+  exist on the server (the server's own words follow); EFTP stays where
+  the login starts. Correct it in Options > Sites.
 - **"Can't log in"**: the user or password; many servers want
   anonymous logins only on some folders.
 - **"Can't open the data connection"**: a firewall between you and the
