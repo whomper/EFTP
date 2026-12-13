@@ -207,6 +207,8 @@ with the evidence.
 Kept so nothing known waits behind it (no release of its own for any of these):
 - The overlap fix (13 Dec 2026): the toolbar's press and the divider's drag drawn through the rectangle list
   under a multitasking AES (win.c's on_view), with its rig, `tests/hatari/overlap_test.py`.
+- At the next common sync: overlap_test.py takes WINBOX.PRG from common (`common/tests/xaaes`, AERA-Atari
+  8f8d6582; its TOP mode tops it over a press held in EFTP's window) and drops its own winbox.c and build.
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 
