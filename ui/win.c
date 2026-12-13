@@ -237,6 +237,12 @@ static void tool_states(void)
 	}
 }
 
+/* drawing outside a WM_REDRAW, in the parts of the main window that show
+   (last in this file: a new function goes after the measured code) */
+static void on_view(GRECT *a, void (*fn)(GRECT *c, void *arg), void *arg);
+static void press_piece(GRECT *c, void *arg);
+static void xor_piece(GRECT *c, void *arg);
+
 /* Upload's arrow to the server's pane, terracotta, and Download's to
    this computer's, green, as the queue's rows have them (the system
    font's, black and hollow, from 1.64 until Erez missed the colours, 3
@@ -412,10 +418,10 @@ static int toolbar_click(short mx, short my)
 			tool_tree[1 + i].ob_state &= ~SELECTED;
 			tool_states();
 			graf_mouse(M_OFF, 0);
-			objc_draw(tool_tree, 1 + i, 8, r.x - 3, r.y - 3, r.w + 6, r.h + 6);
-			if (i == B_UP || i == B_DOWN) {
-				clip_on(&r);
-				tool_arrow(i);
+			{	/* only where the window shows: under MiNT another
+				   program's window may lie over the button */
+				GRECT a = { r.x - 3, r.y - 3, r.w + 6, r.h + 6 };
+				on_view(&a, press_piece, &i);
 			}
 			graf_mouse(M_ON, 0);
 			press_update_end(took);
@@ -1309,7 +1315,6 @@ static void divider_drag(int vertical)
 	wind_update(BEG_UPDATE);
 	wind_update(3);
 	graf_mouse(FLAT_HAND, 0);		/* as Claude ST's divider */
-	clip_on(&lim);
 	vswr_mode(vdi_h, 3);			/* XOR */
 	vsl_color(vdi_h, 1);
 	/* do..while: the press may have been reported only after the
@@ -1321,7 +1326,7 @@ static void divider_drag(int vertical)
 		if (pos != last) {
 			graf_mouse(M_OFF, 0);
 			if (last >= 0)
-				v_pline(vdi_h, 2, p);
+				on_view(&lim, xor_piece, p);
 			if (vertical) {
 				p[0] = p[2] = mx;
 				p[1] = w_local.box.y;
@@ -1331,7 +1336,7 @@ static void divider_drag(int vertical)
 				p[2] = mwork.x + mwork.w - 1;
 				p[1] = p[3] = my;
 			}
-			v_pline(vdi_h, 2, p);
+			on_view(&lim, xor_piece, p);
 			graf_mouse(M_ON, 0);
 			last = pos;
 		}
@@ -1339,7 +1344,7 @@ static void divider_drag(int vertical)
 	} while (held);
 	if (last >= 0) {
 		graf_mouse(M_OFF, 0);
-		v_pline(vdi_h, 2, p);
+		on_view(&lim, xor_piece, p);
 		graf_mouse(M_ON, 0);
 	}
 	vswr_mode(vdi_h, 1);
@@ -1594,4 +1599,43 @@ void win_message(short *msg)
 	}
 	if (!running)
 		menu_update();
+}
+
+/* a, cut to each rectangle of the main window's list in turn (another
+   program's window may lie over it under MiNT with XaAES or MyAES), the
+   clip set to it, fn called for each: drawing outside a WM_REDRAW, during
+   a press or a drag, goes only where the window shows (13 Dec 2026). The
+   caller holds BEG_UPDATE, so the list doesn't change under it. */
+static void on_view(GRECT *a, void (*fn)(GRECT *c, void *arg), void *arg)
+{
+	GRECT r;
+	wind_get(main_h, WF_FIRSTXYWH, &r.x, &r.y, &r.w, &r.h);
+	while (r.w > 0 && r.h > 0) {
+		GRECT c = r;
+		if (intersect(a, &c)) {
+			clip_on(&c);
+			fn(&c, arg);
+		}
+		wind_get(main_h, WF_NEXTXYWH, &r.x, &r.y, &r.w, &r.h);
+	}
+}
+
+/* a toolbar button let go: the AES's button, and Upload's or Download's
+   arrow in it */
+static void press_piece(GRECT *c, void *arg)
+{
+	int i = *(int *)arg;
+	GRECT r = but[i];
+	objc_draw(tool_tree, 1 + i, 8, c->x, c->y, c->w, c->h);
+	if ((i == B_UP || i == B_DOWN) && intersect(c, &r)) {
+		clip_on(&r);
+		tool_arrow(i);
+	}
+}
+
+/* the divider's XOR line */
+static void xor_piece(GRECT *c, void *arg)
+{
+	(void)c;
+	v_pline(vdi_h, 2, (short *)arg);
 }

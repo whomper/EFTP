@@ -21,6 +21,7 @@
 .text.aes_sliders
 .text.layout
 .text.divider_drag
++20
 .text.win_x0
 .text.win_cols
 .text.win_clip_rows
@@ -55,6 +56,7 @@
 .text.win_ensure_visible
 .text.win_hover
 .text.win_mouse
++6
 .text.win_tip
 .text.win_message
 .text.win_show

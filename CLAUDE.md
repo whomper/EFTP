@@ -205,8 +205,8 @@ with the evidence.
 ## The next release carries
 
 Kept so nothing known waits behind it (no release of its own for any of these):
-- Nothing now. 2.24 carried the last list: the common sync (9b0765b to 1d40b525), one time left in the info line
-  and the Transfers header, and the guide against the program (help-file audit).
+- The overlap fix (13 Dec 2026): the toolbar's press and the divider's drag drawn through the rectangle list
+  under a multitasking AES (win.c's on_view), with its rig, `tests/hatari/overlap_test.py`.
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 
