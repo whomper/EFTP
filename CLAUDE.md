@@ -209,6 +209,9 @@ Kept so nothing known waits behind it (no release of its own for any of these):
   under a multitasking AES (win.c's on_view), with its rig, `tests/hatari/overlap_test.py`.
 - At the next common sync: overlap_test.py takes WINBOX.PRG from common (`common/tests/xaaes`, AERA-Atari
   8f8d6582; its TOP mode tops it over a press held in EFTP's window) and drops its own winbox.c and build.
+- At the next common sync: FMD_START paired with FMD_FINISH under a saved screen (AERA-Atari 3736eb67, common
+  2bfdd980: popup.c, dialog.c, aboutbox.c; MyAES), the pads worked out again against 2.24. EFTP's own code
+  calls no form_dial.
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 
