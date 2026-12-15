@@ -179,8 +179,8 @@ FILESPAD := 158
 WINPAD   := 64
 # common 177998e (12 Dec 2026): futil's pf_save 22 bytes longer (pf_flush), LIBCPAD 36 -> 14
 LIBCPAD := 14
-# common c02e1212: tos.o's start (sup_cookie) back at its 2.24 place: ATPAD 38 -> 186
-ATPAD   := 186
+# common df073b88: cpu_is_080 last in tos.o, tos.o's start (sup_cookie) at its 2.24 place: ATPAD 38
+ATPAD   := 38
 # common 9b0765b: net_tos.o +18 and tls_ovl.o +116 bytes (UIPAD 176 -> 42)
 # common c02e1212: crash.o +308 and the pads before (TOSPAD, PLATPAD, NETPAD): UIPAD 42 -> 56
 UIPAD   := 56
@@ -200,7 +200,7 @@ TEXTPAD := 96
 # (UDP endpoints): TOSPAD, PLATPAD and NETPAD after tos.o, plat_tos.o and
 # net_tos.o put plat_tos.o, net_tos.o, and sting.o with gem.o (every AES
 # call) at their 2.24 places modulo 256
-TOSPAD  := 161
+TOSPAD  := 53
 PLATPAD := 215
 NETPAD  := 209
 POPPAD  := 224
