@@ -204,20 +204,12 @@ with the evidence.
 
 ## The next release carries
 
-Kept so nothing known waits behind it (no release of its own for any of these):
-- The overlap fix (13 Dec 2026): the toolbar's press and the divider's drag drawn through the rectangle list
-  under a multitasking AES (win.c's on_view), with its rig, `tests/hatari/overlap_test.py`.
-- At the next common sync: overlap_test.py takes WINBOX.PRG from common (`common/tests/xaaes`, AERA-Atari
-  8f8d6582; its TOP mode tops it over a press held in EFTP's window) and drops its own winbox.c and build.
-- At the next common sync: FMD_START paired with FMD_FINISH under a saved screen (AERA-Atari 3736eb67, common
-  2bfdd980: popup.c, dialog.c, aboutbox.c; MyAES), the pads worked out again against 2.24. EFTP's own code
-  calls no form_dial.
-- At the next common sync: tls_ovl.c keeps TLS.OVL on a Vampire's 68080 (common e3a339d9, cpu_is_080 in tos.c;
-  decided 15 Dec 2026); nothing in EFTP's code, no extra rig row.
-- Held (decided 14 Dec 2026): no release carrying the FMD_START sync until the hub says EUpdate's release fixed
-  the tester's fault. Then a short set the hub sends: make, make test, the overlap rig once, one boot each on
-  the reference configuration and ST:mono opening a pop-up, Settings and About. A data-loss, security or crash
-  fault still goes out at once, the hub told first.
+Kept so nothing known waits behind it (no release of its own for any of these).
+
+Nothing now. 2.25 (15 Dec 2026, released to clear the backlog, decided 15 Dec 2026) carried the overlap fix and
+its rig, overlap_test.py on common's WINBOX.PRG, and common to df073b88 (FMD_START paired under a saved screen,
+TLS.OVL on a 68080, TLS.OVL 1.32), with the new pads (TEXTPAD, POPPAD, TOSPAD, PLATPAD, NETPAD) keeping 2.24's
+layout and `tests/hatari/dialogs_test.py` for the pop-up, Settings and About.
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 
