@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,airpad_str -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -54,8 +54,8 @@ CORE    := util charset conn ftp xfer store futil bidi secret ctime tz ovl
 # the UI's code by 700 bytes; a file's start in the folder of 400 575 -> 600
 # ms on the Falcons, 28 Nov 2026)
 LAST    := room room_tos roomask setair gem_emu airpad
-ATARI   := libcpad libc atpad tos plat_tos net_tos sting gem tls_ovl crash bigbuf
-UI      := uipad main draw win files queue queuepad dialogs popup font fontsel about theme colours dsp_ovl help av alert dialog field fieldpad mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
+ATARI   := libcpad libc atpad tos tospad plat_tos platpad net_tos netpad sting gem tls_ovl crash bigbuf
+UI      := uipad main draw win files queue queuepad dialogs popup poppad font fontsel about theme colours dsp_ovl help av alert dialog field fieldpad mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
 
 OBJDIR  := build
 # make PROFILE=20 build/prof/EFTP.PRG: the speed rig's build
@@ -76,7 +76,7 @@ PROFILE ?= 20
 # shared code growing behind them moves none of them (17 Nov 2026: common's
 # sync moved a file's start in the folder of 400 575 -> 585 ms on
 # Falcon-4:256 with NVDI; with them here, 570-580)
-HOT     := xfer xferpad ftp files filespad draw win winpad text offpage offpad conn charset
+HOT     := xfer xferpad ftp files filespad draw win winpad text textpad offpage offpad conn charset
 # then a pad (common/atari/codepad.S) that keeps the code after the hot
 # block where 2.11's speed was measured, modulo 256: common's conn.c grew by
 # 426 bytes (17 Nov 2026) and moved all of it by 170, a file's start in the
@@ -84,7 +84,8 @@ HOT     := xfer xferpad ftp files filespad draw win winpad text offpage offpad c
 # 575-580; 212 since common a62cb16's text.c; 60 since common c0fa029 and the resize's event call, 19 Nov 2026; 30 since common 7029ef0, text.c's scr_rows by the CPU, 22 Nov 2026; room.c, the room check out of the hot block and xfer_run as long as before, 28 Nov 2026, kept it at 30; with common abd43e5 offpage.o is 8 bytes smaller, and OFFPAD takes its place). When a hot object grows, set HOTPAD so str_copy keeps its place
 # modulo 256 (0x...3e, as at 8864e9d) and run the speed pair against 2.11
 # common 9b0765b (10 Dec 2026): conn.o 90 bytes longer, HOTPAD 30 -> 196
-HOTPAD  := 196
+# common c02e1212 (15 Dec 2026): text.o +58, charset.o +6: HOTPAD 196 -> 132, util.o on at its 2.24 place modulo 256
+HOTPAD  := 132
 OBJS0   := $(OBJDIR)/crt0.o $(OBJDIR)/sting_s.o $(OBJDIR)/nf.o $(OBJDIR)/crash_s.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(HOT))) $(OBJDIR)/hotpad.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(filter-out $(HOT),$(CORE) $(ATARI) $(UI)))) \
@@ -178,20 +179,38 @@ FILESPAD := 158
 WINPAD   := 64
 # common 177998e (12 Dec 2026): futil's pf_save 22 bytes longer (pf_flush), LIBCPAD 36 -> 14
 LIBCPAD := 14
-ATPAD   := 38
+# common c02e1212: tos.o's start (sup_cookie) back at its 2.24 place: ATPAD 38 -> 186
+ATPAD   := 186
 # common 9b0765b: net_tos.o +18 and tls_ovl.o +116 bytes (UIPAD 176 -> 42)
-UIPAD   := 42
+# common c02e1212: crash.o +308 and the pads before (TOSPAD, PLATPAD, NETPAD): UIPAD 42 -> 56
+UIPAD   := 56
 # common 1da4440 (3 Dec 2026): ovl.c 136 bytes longer (LIBCPAD 172 -> 36)
 # and field.c 18 longer: FIELDPAD after field.o, the code after both at
 # its 2.20 place modulo 256
 # common 9b0765b: dialog.o 22 bytes longer (238 -> 216)
-FIELDPAD := 216
-$(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o $(OBJDIR)/xferpad.o $(OBJDIR)/filespad.o $(OBJDIR)/winpad.o $(OBJDIR)/fieldpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+# common c02e1212: popup.o +32 (POPPAD), dialog.o +892: FIELDPAD 216 -> 164
+FIELDPAD := 164
+# common c02e1212 (15 Dec 2026): text.o longer (text_fx's bold on a TT's TOS),
+# TEXTPAD after it puts offpage.o, the off-screen drawing, at its 2.24 place
+# modulo 256 (OFFPAD 8 -> 168 again for conn.o); popup.o 32 bytes longer,
+# POPPAD after it puts font.o to dialog.o's start (dlg_under_back, the screen
+# a pop-up gives back) at theirs (FIELDPAD 132 -> 164)
+TEXTPAD := 96
+# common c02e1212: tos.o longer (cpu_is_080), net_tos.o 1,076 bytes longer
+# (UDP endpoints): TOSPAD, PLATPAD and NETPAD after tos.o, plat_tos.o and
+# net_tos.o put plat_tos.o, net_tos.o, and sting.o with gem.o (every AES
+# call) at their 2.24 places modulo 256
+TOSPAD  := 161
+PLATPAD := 215
+NETPAD  := 209
+POPPAD  := 224
+$(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o $(OBJDIR)/xferpad.o $(OBJDIR)/filespad.o $(OBJDIR)/winpad.o $(OBJDIR)/fieldpad.o $(OBJDIR)/textpad.o $(OBJDIR)/poppad.o $(OBJDIR)/tospad.o $(OBJDIR)/platpad.o $(OBJDIR)/netpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$($(shell echo $(basename $(notdir $@)) | tr a-z A-Z)) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # after offpage.o, in the hot block: common abd43e5 made it 8 bytes smaller,
 # and conn.o and charset.o after it, a download's own code, came 8 lower
 # than the speed rig measured them (28 Nov 2026)
 # common 9b0765b (10 Dec 2026): text.o 96 bytes longer, OFFPAD 8 -> 168
+# common c02e1212: TEXTPAD before offpage.o, OFFPAD stays 168
 OFFPAD := 168
 $(OBJDIR)/offpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=offpad -DPAD_TEXT=$(OFFPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
@@ -210,8 +229,10 @@ QUEUEPAD := 242
 # common 9b0765b (10 Dec 2026): aboutbox.o +96, panebar.o +30, gem_emu.o +8
 # (AIRPAD 360 -> 226) and the strings 70 longer (AIRPAD_STR 68 -> 248):
 # the data at its 2.22 place modulo 256
-AIRPAD := 226
-AIRPAD_STR := 248
+# common c02e1212: aboutbox.o +104, progbar.o +780 (AIRPAD 226 -> 240) and
+# the strings longer (AIRPAD_STR 248 -> 250): the data at its 2.24 place modulo 256
+AIRPAD := 240
+AIRPAD_STR := 250
 $(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=airpad -DPAD_TEXT=$(AIRPAD) -DPAD_STR=$(AIRPAD_STR) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)

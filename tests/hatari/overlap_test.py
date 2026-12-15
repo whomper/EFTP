@@ -6,7 +6,7 @@ XaAES through common's tests/xaaes/run.py (13 Dec 2026, the family's rule:
 anything drawn outside a WM_REDRAW goes through the rectangle list under
 BEG_UPDATE; EUpdate's overlap_test, whomper/EUpdate 0f0dc955, is the model).
 
-WINBOX.PRG (winbox.c) opens a window of one colour over the toolbar's
+WINBOX.PRG (common's, common/tests/xaaes/winbox.c) opens a window of one colour over the toolbar's
 Download, the divider between the panes and the Server pane, then moves
 itself 50 pixels left five times, 4 s apart: each move a redraw for EFTP of
 what it uncovers. Every screenshot with the window in it: the window's work
@@ -61,24 +61,9 @@ def find(top, name):
 
 
 def winbox_prg(out):
-    """WINBOX.PRG from winbox.c, on the objects of common's xaaes rig (make)"""
-    b = os.path.join(XA, "build")
-    subprocess.run(["make", "-s", "-C", XA], check=True)
-    cc = "m68k-linux-gnu-gcc"
-    inc = subprocess.run([cc, "-print-file-name=include"], capture_output=True, text=True).stdout.strip()
-    a = os.path.join(TOP, "common", "atari")
-    obj, elf = os.path.join(work, "winbox.o"), os.path.join(work, "winbox.elf")
-    subprocess.run([cc, "-m68000", "-Os", "-fomit-frame-pointer", "-ffreestanding", "-fno-builtin", "-fno-pic",
-                    "-fno-pie", "-fno-tree-loop-distribute-patterns", "-fno-asynchronous-unwind-tables", "-Wall",
-                    "-Werror", "-nostdinc", "-isystem", inc, "-I" + os.path.join(a, "include"), "-I" + a,
-                    "-c", "-o", obj, os.path.join(HERE, "winbox.c")], check=True)
-    subprocess.run([cc, "-m68000", "-nostdlib", "-static", "-no-pie", "-Wl,--emit-relocs",
-                    "-Wl,-T," + os.path.join(a, "link.ld"), "-Wl,--build-id=none", "-Wl,-z,noexecstack",
-                    "-Wl,--no-warn-rwx-segments", "-o", elf, os.path.join(b, "crt0.o"), obj,
-                    os.path.join(b, "gem.o"), os.path.join(b, "tos.o"), os.path.join(b, "libc.o"),
-                    os.path.join(b, "nf.o"), "-lgcc"], check=True)
-    subprocess.run([sys.executable, os.path.join(TOP, "common", "tools", "elf2tos.py"), elf, out],
-                   check=True, capture_output=True)
+    """WINBOX.PRG, common's (common/tests/xaaes/winbox.c, built by its make)"""
+    subprocess.run(["make", "-s", "-C", XA, "build/WINBOX.PRG"], check=True)
+    shutil.copy(os.path.join(XA, "build", "WINBOX.PRG"), out)
 
 
 def box_in(path):
