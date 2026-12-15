@@ -212,6 +212,8 @@ Kept so nothing known waits behind it (no release of its own for any of these):
 - At the next common sync: FMD_START paired with FMD_FINISH under a saved screen (AERA-Atari 3736eb67, common
   2bfdd980: popup.c, dialog.c, aboutbox.c; MyAES), the pads worked out again against 2.24. EFTP's own code
   calls no form_dial.
+- At the next common sync: tls_ovl.c keeps TLS.OVL on a Vampire's 68080 (common e3a339d9, cpu_is_080 in tos.c;
+  decided 15 Dec 2026); nothing in EFTP's code, no extra rig row.
 - Held (decided 14 Dec 2026): no release carrying the FMD_START sync until the hub says EUpdate's release fixed
   the tester's fault. Then a short set the hub sends: make, make test, the overlap rig once, one boot each on
   the reference configuration and ST:mono opening a pop-up, Settings and About. A data-loss, security or crash
