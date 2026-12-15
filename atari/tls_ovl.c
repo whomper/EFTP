@@ -93,8 +93,11 @@ static void ovl_path(char *path, int n)
 	/* a 68060 (CT60, CT63): tls060.ovl where it is beside the program, the
 	   68030 build's 64-bit mulu.l left out (each a trap into the 060's
 	   support package, an exception where there is none: EVideo's 68060
-	   stand-in, 8 Dec 2026); else tls.ovl as before */
-	if (get_cookie(0x5F435055L) >= 60) {	/* '_CPU' */
+	   stand-in, 8 Dec 2026); else tls.ovl as before. Not on a 68080 (a
+	   Vampire), which _CPU may call 60 or 80: it does the 64-bit mulu.l in
+	   hardware, so tls.ovl's 68030 code is the faster there (decided 15 Dec
+	   2026) */
+	if (get_cookie(0x5F435055L) >= 60 && !cpu_is_080()) {	/* '_CPU' */
 		char keep[16];
 		str_copy(keep, s, sizeof(keep));
 		strcpy(s, "tls060.ovl");
@@ -378,4 +381,44 @@ int tlsc_aead(const unsigned char key[32], const unsigned char nonce[12], const 
 	if (!tlsc_have() || !TLSOVL_HAS(ov, aead))
 		return -1;
 	return ov->aead(key, nonce, aad, alen, data, n, tag, seal);
+}
+
+/* TLS.OVL 1.28's: -1 from an older one (nothing written) */
+int tlsc_random(void *out, size_t n)
+{
+	if (!tlsc_have() || !TLSOVL_HAS(ov, random_bytes))
+		return -1;
+	return ov->random_bytes(out, n);
+}
+
+/* TLS.OVL 1.31's: nothing from an older one but zeros (the state, the
+   hash), as the hashes give with one older than 1.26 */
+void tlsc_sha256_begin(TLSC_SHA256 *s)
+{
+	if (tlsc_have() && TLSOVL_HAS(ov, sha256_end))
+		ov->sha256_begin(s);
+	else
+		memset(s, 0, sizeof *s);
+}
+
+void tlsc_sha256_update(TLSC_SHA256 *s, const void *d, size_t n)
+{
+	if (tlsc_have() && TLSOVL_HAS(ov, sha256_end))
+		ov->sha256_update(s, d, n);
+}
+
+void tlsc_sha256_end(TLSC_SHA256 *s, unsigned char out[32])
+{
+	if (tlsc_have() && TLSOVL_HAS(ov, sha256_end))
+		ov->sha256_end(s, out);
+	else
+		memset(out, 0, 32);
+}
+
+/* TLS.OVL 1.32's: -1 from an older one (nothing written), as tlsc_random */
+int tlsc_random_fast(void *out, size_t n)
+{
+	if (!tlsc_have() || !TLSOVL_HAS(ov, random_fast))
+		return -1;
+	return ov->random_fast(out, n);
 }
