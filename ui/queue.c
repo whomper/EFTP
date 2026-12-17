@@ -53,6 +53,8 @@ static int mark_set(long i, int on)
 }
 static short state_col;			/* where the state column starts, in characters */
 static long last_run = -1;		/* the row whose bar was drawn last */
+static int follow = 1;			/* the list goes with the running row */
+static long auto_top = -1;		/* where the list stood when it last went there */
 
 /* the time a job has left, the family's way (D35): "42 s left",
    "2 min left" (rounded up), "1 h 5 min left" */
@@ -460,8 +462,15 @@ void queue_changed(long i)
 			win_redraw(&w_queue, 0);
 		}
 	} else if (i < xn) {
-		if (xq[i].state == XS_RUN)
-			win_ensure_visible(&w_queue, i);
+		if (xq[i].state == XS_RUN) {
+			/* the list goes with the running row until it is moved by
+			   hand off it; moved back to show it, it goes again */
+			if (auto_top >= 0 && w_queue.top != auto_top)
+				follow = i >= w_queue.top && i < w_queue.top + win_rows(&w_queue);
+			if (follow)
+				win_ensure_visible(&w_queue, i);
+			auto_top = w_queue.top;
+		}
 		if (xq[i].state == XS_RUN && i == last_run && state_col && main_h > 0) {
 			/* progress: only the bar and the numbers, so the name
 			   doesn't flicker */
@@ -518,6 +527,8 @@ void queue_run(void)
 	if (show_log)
 		queue_show_log(0);
 	running = 1;
+	follow = 1;
+	auto_top = -1;
 	conn_stop = 0;
 	toolbar_redraw();
 	menu_update();		/* the menus greyed while it runs (D19) */
