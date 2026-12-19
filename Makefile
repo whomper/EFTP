@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,mainpad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -Wl,-u,libpad -Wl,-u,mainpad_bss -Wl,-u,layout_pad1 -Wl,-u,avpad -Wl,-u,avpad_bss -Wl,-u,libpad_str -Wl,-u,libpad_ro -Wl,-u,libpad_data -Wl,-u,libpad_bss -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,mainpad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -Wl,-u,nfpad -Wl,-u,libpad -Wl,-u,mainpad_ro -Wl,-u,mainpad_bss -Wl,-u,layout_pad1 -Wl,-u,avpad -Wl,-u,avpad_bss -Wl,-u,libpad_str -Wl,-u,libpad_ro -Wl,-u,libpad_data -Wl,-u,libpad_bss -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -95,7 +95,7 @@ HOT     := xfer xferpad ftp files filespad draw win winpad text textpad offpage 
 # common 9b0765b (10 Dec 2026): conn.o 90 bytes longer, HOTPAD 30 -> 196
 # common c02e1212 (15 Dec 2026): text.o +58, charset.o +6: HOTPAD 196 -> 132, util.o on at its 2.24 place modulo 256
 HOTPAD  := 132
-OBJS0   := $(OBJDIR)/crt0.o $(OBJDIR)/sting_s.o $(OBJDIR)/nf.o $(OBJDIR)/crash_s.o \
+OBJS0   := $(OBJDIR)/crt0.o $(OBJDIR)/sting_s.o $(OBJDIR)/nf.o $(OBJDIR)/nfpad.o $(OBJDIR)/crash_s.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(HOT))) $(OBJDIR)/hotpad.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(filter-out $(HOT),$(CORE) $(ATARI) $(UI)))) \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(LAST) $(LIBOBJS) libpad))
@@ -198,7 +198,7 @@ $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # 346 bytes longer, its pieces last in win.o and win.o.order's +20 and +6
 # keeping the rest in place: WINPAD 154 -> 64)
 XFERPAD  := 148
-FILESPAD := 248
+FILESPAD := 232
 WINPAD   := 64
 # common 177998e (12 Dec 2026): futil's pf_save 22 bytes longer (pf_flush), LIBCPAD 36 -> 14
 LIBCPAD := 42
@@ -262,13 +262,19 @@ $(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=airpad -DPAD_TEXT=$(AIRPAD) -DPAD_STR=$(AIRPAD_STR) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # bss: main.o's o.1 two bytes longer (the command's enum), av.o's av_people_hook 4 more: each a pad of the
 # rest of 256, so the BSS after them is at 2.26's places modulo 256 (the data cache's view)
+# nf.o is linked now (the library's memory line, nf_debug), 240 bytes at the very start: 16 more puts
+# every object after it at 2.26's place modulo 256, FILESPAD 16 less
+NFPAD := 16
+$(OBJDIR)/nfpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+	$(CC) -m68000 -DPAD_NAME=nfpad -DPAD_TEXT=$(NFPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
+MAINPAD_RO := 232
 MAINPAD_BSS := 254
 AVPAD_BSS := 252
 AVPAD := 150
 $(OBJDIR)/mainpad.o $(OBJDIR)/avpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
-	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$(if $(filter mainpad.o,$(notdir $@)),$(MAINPAD),$(AVPAD)) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=$(if $(filter mainpad.o,$(notdir $@)),$(MAINPAD_BSS),$(AVPAD_BSS)) -c -o $@ $<
+	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$(if $(filter mainpad.o,$(notdir $@)),$(MAINPAD),$(AVPAD)) -DPAD_RO=$(if $(filter mainpad.o,$(notdir $@)),$(MAINPAD_RO),0) -DPAD_DATA=0 -DPAD_BSS=$(if $(filter mainpad.o,$(notdir $@)),$(MAINPAD_BSS),$(AVPAD_BSS)) -c -o $@ $<
 LIBPAD_T := 16
-LIBPAD_RO := 148
+LIBPAD_RO := 172
 LIBPAD_STR := 39
 LIBPAD_DATA := 236
 LIBPAD_BSS := 26
