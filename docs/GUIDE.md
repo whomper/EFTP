@@ -282,7 +282,9 @@ the progress shows. Esc, Undo or the red Stop button stops the transfer.
 While a transfer runs you can also:
 
 - **look around**: scroll both panes and the transfers, select files,
-  and open folders on the Atari;
+  and open folders on the Atari. The transfers list goes with the file
+  that is running; scroll it away and it stays where you put it, until
+  you scroll back to show the running file, and it goes with it again;
 - **add files**: select more on either side and press **Upload** or
   **Download** (^T), drag them across, or double-click a file on the
   server. They go to the end of the transfer that is running, and a

@@ -221,7 +221,7 @@ $(OBJDIR)/offpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # main.o 88 and queue.o 20 bytes longer for the event guard (10 Dec 2026): 122 -> 14
 # the info line and the Transfers header on one time left (12 Dec 2026): queue.o 28 bytes longer,
 # 14 -> 242 (the code after it 256 bytes on, at its place modulo 256)
-QUEUEPAD := 242
+QUEUEPAD := 154
 # after setair.o, the last object (Settings' row of air, decided 2 Dec
 # 2026): the read-only data, the data and the BSS after the code at their
 # 2.19 places modulo 256, as the code is (dialogs.c's AIR_SKIP); without
