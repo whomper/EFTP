@@ -152,10 +152,10 @@ def measure(action, limit, do, quiet=1.5, most=30):
     """do the action; its longest stretch from the lines that came"""
     settle(0.8)
     at = len(log_text())
-    # EFTP_PROFILE=<the action's start> EFTP_PROFILE_SYM=<nm -n of the timed
+    # EFTP_PROFILE=<the action's start, or several with |> EFTP_PROFILE_SYM=<nm -n of the timed
     # build's ELF>: Hatari's profiler on for that action alone, its lists in
     # hatari.log (a measurement for the hub; the times then don't count)
-    prof = os.environ.get("EFTP_PROFILE") and action.startswith(os.environ["EFTP_PROFILE"])
+    prof = os.environ.get("EFTP_PROFILE") and any(action.startswith(a) for a in os.environ["EFTP_PROFILE"].split("|"))
     if prof:
         r.cmd("hatari-debug", "symbols", os.environ["EFTP_PROFILE_SYM"], "TEXT", "TEXT", "TEXT")
         r.cmd("hatari-debug", "profile", "on")
