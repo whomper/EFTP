@@ -85,9 +85,10 @@ try:
     time.sleep(4 * PAUSE)
 
     def red(name):
-        """the pixels of the running row's bar track in the list: no other row has the grey"""
+        """the pixels of the running row's bar track in the list: no other row has its light grey"""
         im = Image.open(r.shot(name)).convert("RGB").crop((272, 372, 380, 470))
-        return sum(1 for px in im.get_flattened_data() if px == (186, 186, 186))
+        # a light grey (186 on the Falcon's palette, a bluish 235 under NVDI): not white, not the text's
+        return sum(1 for px in im.get_flattened_data() if min(px) >= 180 and max(px) <= 250 and max(px) - min(px) <= 20)
 
     def rows(name):
         return Image.open(r.shot(name)).convert("L").crop((22, 372, 270, 470))
