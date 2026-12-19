@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,mainpad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -55,9 +55,17 @@ CORE    := util charset conn ftp xfer store futil bidi secret ctime tz ovl
 # ms on the Falcons, 28 Nov 2026)
 LAST    := room room_tos roomask setair gem_emu airpad
 ATARI   := libcpad libc atpad tos tospad plat_tos platpad net_tos netpad sting gem tls_ovl crash bigbuf
-UI      := uipad main draw win files queue queuepad dialogs popup poppad font fontsel about theme colours dsp_ovl help av alert dialog field fieldpad mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
+UI      := uipad main mainpad draw win files queue queuepad dialogs popup poppad font fontsel about theme colours dsp_ovl help av alert dialog field fieldpad mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
+
+# Download to Library (decided 19 Dec 2026): the family Save dialog with the
+# Library as a place (filepick, fsel, dirlist, dirread), libsave's glue and the
+# imports of EFTPLIB.OVL (libimp.c, by common/ui/libovl.mk), all linked after
+# everything else but airpad, which keeps the data where it was
+LIBOBJS := filepick fsel dirlist dirread busy library libsave libimp
 
 OBJDIR  := build
+# the family file dialog's Library place
+$(OBJDIR)/filepick.o: CFLAGS += -DFP_PLACES
 # make PROFILE=20 build/prof/EFTP.PRG: the speed rig's build
 # (tests/hatari/speed.py), which reports each stretch of 20 ms or more
 # between event calls to Hatari's console (common/atari/gem.c, AESGAP).
@@ -89,13 +97,14 @@ HOTPAD  := 132
 OBJS0   := $(OBJDIR)/crt0.o $(OBJDIR)/sting_s.o $(OBJDIR)/nf.o $(OBJDIR)/crash_s.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(HOT))) $(OBJDIR)/hotpad.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(filter-out $(HOT),$(CORE) $(ATARI) $(UI)))) \
-           $(addprefix $(OBJDIR)/,$(addsuffix .o,$(LAST)))
+           $(addprefix $(OBJDIR)/,$(addsuffix .o,$(filter-out airpad,$(LAST)) $(LIBOBJS) airpad))
 OBJS    := $(OBJS0)
 HDRS    := $(wildcard src/*.h atari/*.h atari/include/*.h ui/*.h \
            common/src/*.h common/atari/*.h common/atari/include/*.h common/ui/*.h common/dsp/*.h)
 
 # what goes onto the Atari: binary/ (built, never committed)
-all: binary/eftp.prg binary/eftpfb.prg binary/tls.ovl binary/tls060.ovl binary/tlsfb.ovl binary/roots.dat
+all: binary/eftp.prg binary/eftpfb.prg binary/tls.ovl binary/tls060.ovl binary/tlsfb.ovl binary/roots.dat \
+	binary/eftplib.ovl binary/firebee/eftplib.ovl
 
 binary/eftp.prg: $(OBJDIR)/eftp.elf common/tools/elf2tos.py | binary
 	PRGFLAGS=7 python3 common/tools/elf2tos.py $< $@
@@ -152,6 +161,19 @@ FORCE:
 $(OBJDIR)/build.o: $(OBJDIR)/build.c
 	$(CC) $(CFLAGS) -c -o $@ $<
 
+# EFTPLIB.OVL, the Library as a place in the Save dialog of Download to
+# Library (decided 19 Dec 2026): common's libplace.c, ftp.c, repo.c and coro.S
+# as an overlay of EFTP's own, by common/ui/libovl.mk; mkovl.py's imports
+# ($(OBJDIR)/libimp.c, tag "ELIB") are linked into EFTP.PRG. Loaded for the
+# length of a Save dialog and its store, where the memory after it keeps
+# 300 KB, and given back
+LIBOVL_NAME := eftplib.ovl
+LIBOVL_TAG  := ELIB
+LIBOVL_PRG  := EFTP.PRG
+LIBOVL_LIST := lib_imports
+LIBOVL_INC  :=
+include common/ui/libovl.mk
+
 # EFTP's icon for the desktop: icons/, ui/icon*.h and docs/icon*.png
 # from common/icons/EFTP.txt (the family's, guideline 5.5), committed; a
 # release carries icons/
@@ -175,10 +197,10 @@ $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # 346 bytes longer, its pieces last in win.o and win.o.order's +20 and +6
 # keeping the rest in place: WINPAD 154 -> 64)
 XFERPAD  := 148
-FILESPAD := 158
+FILESPAD := 2
 WINPAD   := 64
 # common 177998e (12 Dec 2026): futil's pf_save 22 bytes longer (pf_flush), LIBCPAD 36 -> 14
-LIBCPAD := 14
+LIBCPAD := 42
 # common df073b88: cpu_is_080 last in tos.o, tos.o's start (sup_cookie) at its 2.24 place: ATPAD 38
 ATPAD   := 38
 # common 9b0765b: net_tos.o +18 and tls_ovl.o +116 bytes (UIPAD 176 -> 42)
@@ -189,7 +211,7 @@ UIPAD   := 56
 # its 2.20 place modulo 256
 # common 9b0765b: dialog.o 22 bytes longer (238 -> 216)
 # common c02e1212: popup.o +32 (POPPAD), dialog.o +892: FIELDPAD 216 -> 164
-FIELDPAD := 164
+FIELDPAD := 58
 # common c02e1212 (15 Dec 2026): text.o longer (text_fx's bold on a TT's TOS),
 # TEXTPAD after it puts offpage.o, the off-screen drawing, at its 2.24 place
 # modulo 256 (OFFPAD 8 -> 168 again for conn.o); popup.o 32 bytes longer,
@@ -204,7 +226,9 @@ TOSPAD  := 53
 PLATPAD := 215
 NETPAD  := 209
 POPPAD  := 224
-$(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o $(OBJDIR)/xferpad.o $(OBJDIR)/filespad.o $(OBJDIR)/winpad.o $(OBJDIR)/fieldpad.o $(OBJDIR)/textpad.o $(OBJDIR)/poppad.o $(OBJDIR)/tospad.o $(OBJDIR)/platpad.o $(OBJDIR)/netpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+# after main.o, which grew by the Download to Library command (19 Dec 2026): queue.o and what follows at their 2.25 places modulo 256
+MAINPAD := 228
+$(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o $(OBJDIR)/xferpad.o $(OBJDIR)/filespad.o $(OBJDIR)/winpad.o $(OBJDIR)/fieldpad.o $(OBJDIR)/textpad.o $(OBJDIR)/poppad.o $(OBJDIR)/tospad.o $(OBJDIR)/platpad.o $(OBJDIR)/netpad.o $(OBJDIR)/mainpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$($(shell echo $(basename $(notdir $@)) | tr a-z A-Z)) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # after offpage.o, in the hot block: common abd43e5 made it 8 bytes smaller,
 # and conn.o and charset.o after it, a download's own code, came 8 lower
@@ -231,8 +255,8 @@ QUEUEPAD := 154
 # the data at its 2.22 place modulo 256
 # common c02e1212: aboutbox.o +104, progbar.o +780 (AIRPAD 226 -> 240) and
 # the strings longer (AIRPAD_STR 248 -> 250): the data at its 2.24 place modulo 256
-AIRPAD := 240
-AIRPAD_STR := 250
+AIRPAD := 166
+AIRPAD_STR := 204
 $(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=airpad -DPAD_TEXT=$(AIRPAD) -DPAD_STR=$(AIRPAD_STR) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)
@@ -293,7 +317,7 @@ $(OBJDIR)/crash_s.o: common/atari/crash.S | $(OBJDIR)
 $(OBJDIR)/nf.o: common/atari/nf.S | $(OBJDIR)
 	$(CC) -m68000 -c -o $@ $<
 
-$(OBJDIR) binary:
+$(OBJDIR) binary binary/firebee:
 	mkdir -p $@
 
 # ---- host build: the same FTP core, for the tests and ftp-cli ----
@@ -455,8 +479,8 @@ itest: $(OBJDIR)/ftp-cli
 # TT and Falcon, and dist/eftp-x.y-firebee.zip, whose eftp.prg is
 # binary/eftpfb.prg (the ColdFire build) and tls.ovl is tlsfb.ovl. Every
 # name in lowercase (6.6), the icons' too, in icons/
-DIST    := binary/eftp.prg binary/tls.ovl binary/tls060.ovl binary/cacert.pem binary/roots.dat binary/eftp.hyp
-DISTFB  := binary/cacert.pem binary/roots.dat binary/eftp.hyp
+DIST    := binary/eftp.prg binary/tls.ovl binary/tls060.ovl binary/eftplib.ovl binary/cacert.pem binary/roots.dat binary/eftp.hyp
+DISTFB  := binary/firebee/eftplib.ovl binary/cacert.pem binary/roots.dat binary/eftp.hyp
 ICONS   := icons/EFTP.RSC icons/EFTPNV.RSC icons/EFTP.ICN icons/EFTPMK.ICN
 dist: all help
 	rm -rf dist

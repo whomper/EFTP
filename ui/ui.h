@@ -142,6 +142,7 @@ void files_rename(int side);
 void files_delete(int side);
 void files_chmod(void);
 void files_refresh(int side);
+const FENTRY *files_one_file(int side);	/* the one file marked on a side, else 0 */
 void files_disconnected(void);		/* the server pane after the line went */
 int  side_of(WIN *w);
 WIN *pane_of(int side);
@@ -199,6 +200,7 @@ enum {
 	   pane has the keyboard */
 	C_UPLOAD, C_LNEWFOLDER, C_LRENAME, C_LDELETE, C_LREFRESH,
 	C_DOWNLOAD, C_RNEWFOLDER, C_RRENAME, C_RDELETE, C_RREFRESH,
+	C_DLLIB,	/* Download to Library... (library.c) */
 	C_HELP, C_KEYS
 };
 void ui_command(short cmd);
@@ -244,6 +246,9 @@ void date_str(CTIME t, int wall, char *out, int size);
 /* a Direct connection (dsp_ovl.c, TLS.OVL): RSA on the DSP when there is one */
 void falcon_dsp_init(void);
 int  room_ask(int drive, long need_kb, long free_kb);	/* roomask.c: 1 download anyway */
+/* library.c: Download to Library (decided 19 Dec 2026) */
+void library_download(void);	/* the one file marked on the server's side, through the Save dialog */
+int  library_ready(void);	/* the command may run: a line, one file marked, no run going */
 const char *rcwd(void);		/* roomask.c: the server pane's folder, during a run too */
 /* setair.c: Settings' page p told to the rigs (the log), its objects in the row of air or out of its area */
 void settings_air(const OBJECT *t, short nobj, const short *page_of, short p, short area, short cancel);

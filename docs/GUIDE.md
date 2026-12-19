@@ -66,6 +66,7 @@ EFTP.PRG      the program
 EFTP.HYP      this guide, for EHypView or ST-Guide (the Help key opens it)
 TLS.OVL       a Direct connection: the TLS, loaded when needed (TT, Falcon, FireBee)
 TLS060.OVL    the same for a CT60/CT63's 68060
+EFTPLIB.OVL   Download to Library: the Library in the Save dialog, loaded while it is used
 CACERT.PEM    a Direct connection: the root certificates (copy them here)
 ROOTS.DAT     a Direct connection: the same, decoded ahead of time
 EFTP.INF      settings and sites (each setting has a note above it)
@@ -77,13 +78,13 @@ SIGS.DAT      a Direct connection: certificate signatures already checked
 ```
 
 You copy the program and the guide, and for a Direct connection
-`TLS.OVL` and the two certificate files; EFTP makes the others when it needs them.
+`TLS.OVL` and the two certificate files, and for Download to Library `EFTPLIB.OVL`; EFTP makes the others when it needs them.
 `ROOTS.DAT` only saves time: without it, or when `CACERT.PEM` has
 changed, EFTP reads `CACERT.PEM` itself the first time (slower) and
 writes a new `ROOTS.DAT`.
 
 To update EFTP, copy the new release's `EFTP.PRG`, `EFTP.HYP`, and on a
-TT, Falcon, CT60/CT63 or FireBee `TLS.OVL` (`TLS060.OVL` on a CT60/CT63), `CACERT.PEM` and `ROOTS.DAT`, from the
+TT, Falcon, CT60/CT63 or FireBee `TLS.OVL` (`TLS060.OVL` on a CT60/CT63), `CACERT.PEM` and `ROOTS.DAT`, and on any Atari `EFTPLIB.OVL`, from the
 package for your Atari, over the old ones. A FireBee that has
 `TLSFB.OVL` from an older release no longer needs it. `EFTP.INF`
 and `EFTP.KEY` stay as they are, and with them your settings, sites
@@ -308,6 +309,27 @@ free, leaving a little for GEM and your accessories. A file bigger than
 that memory goes to the disk each time the memory is full. The log
 shows which memory was used ("the file gathers in TT RAM"), and there
 is a short pause at 100% while the file is written.
+
+### Download to the Library
+
+A file of the server's can go straight into the AERA Library, the family's
+Document Library on the Gateway (the Pi), without a stop in an Atari folder.
+Mark one file on the server's side and choose **File > Download to Library...**,
+or **Download to Library...** in the right-click menu of the file. The
+family's Save dialog opens, with **Library** at the end of its drive pop-up
+(**Lib** on the button): choose the Library, a folder in it, and the name,
+and press **Save**. The file comes down as a row of the Transfers, as any
+download does, and is put into the Library when it is complete. The Library
+keeps it exactly as the server has it, with no change of line ends. In the
+same dialog an Atari drive is a plain download to the folder you choose.
+
+The command needs the Gateway's address in **Settings**, `EFTPLIB.OVL` in
+the folder of `EFTP.PRG`, and room for it: it is loaded while the dialog is
+open and again for the store, never while the file comes down, and EFTP keeps
+256 KB of its own free. Where any of these is missing the item is greyed.
+An ST with 1 MB and STinG has too little room for it: it is greyed there; an
+ST with 2 MB has plenty. One file at a time: a folder or several files
+cannot be marked for it.
 
 ## From other programs
 

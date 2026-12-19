@@ -60,6 +60,8 @@ static const MBAR_ITEM m_file[] = {
 	{ "Quick connect...", 0, C_QUICK },
 	{ "Disconnect", "^D", C_DISCONNECT },
 	{ "-", 0, 0 },
+	{ "Download to Library...", 0, C_DLLIB },
+	{ "-", 0, 0 },
 	{ "Quit", "^Q", C_QUIT },
 	{ 0, 0, 0 }
 };
@@ -222,6 +224,7 @@ void menu_update(void)
 	enable(C_LRENAME, nl == 1);
 	enable(C_LDELETE, nl > 0);
 	enable(C_DOWNLOAD, ftp && nr > 0);
+	enable(C_DLLIB, library_ready());
 	enable(C_RNEWFOLDER, ftp != 0);
 	enable(C_RRENAME, ftp && nr == 1);
 	enable(C_RDELETE, ftp && nr > 0);
@@ -770,6 +773,7 @@ static void command(short cmd)
 	case C_CHMOD: files_chmod(); break;
 	case C_UPLOAD: files_transfer(SIDE_LOCAL); break;
 	case C_DOWNLOAD: files_transfer(SIDE_REMOTE); break;
+	case C_DLLIB: library_download(); break;
 	case C_LNEWFOLDER: files_new_folder(SIDE_LOCAL); break;
 	case C_RNEWFOLDER: files_new_folder(SIDE_REMOTE); break;
 	case C_LRENAME: files_rename(SIDE_LOCAL); break;

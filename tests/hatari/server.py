@@ -84,7 +84,7 @@ def drive_c(work, inf_extra="", desk=None, prg=None):
     # it, which a 68060 (CT63) loads instead (EFTP_NO_OVL=1 leaves both out)
     prg = prg or os.environ.get("EFTP_PRG", "eftp.prg")
     shutil.copy(os.path.join(ROOT, "binary", prg), os.path.join(hd, "eftp.prg"))
-    for name in ("tls.ovl", "tls060.ovl"):
+    for name in ("tls.ovl", "tls060.ovl", "eftplib.ovl"):
         ovl = os.path.join(ROOT, "binary", name)
         if os.path.exists(ovl) and not os.environ.get("EFTP_NO_OVL"):
             shutil.copy(ovl, os.path.join(hd, name))

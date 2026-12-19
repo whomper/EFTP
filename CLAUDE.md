@@ -149,7 +149,7 @@ with the evidence.
   every setting, the family's About box and its icon (`common/icons/EFTP.txt`,
   `make icons`).
 - **A release** is two zips and nothing loose (decided 22 Nov 2026; guidelines 7.4): `eftp-x.y.zip` and
-  `eftp-x.y-firebee.zip`, the same names in both: `EFTP.PRG`, `TLS.OVL`, `EFTP.HYP` (hcp from
+  `eftp-x.y-firebee.zip`, the same names in both: `EFTP.PRG`, `TLS.OVL`, `EFTPLIB.OVL`, `EFTP.HYP` (hcp from
   `common/tools/build-hcp.sh`), `CACERT.PEM`, `ROOTS.DAT` and `icons/`; the standard one also `TLS060.OVL`, TLS.OVL's
   68060 build for a CT60/CT63 (decided 8 Dec 2026; guidelines 7.4 and 1.1, AERA-Atari 093e5bd4; from 2.23). The FireBee one's `EFTP.PRG` is
   `mkfirebee.py`'s ColdFire build (`binary/eftpfb.prg`) and its `TLS.OVL` common's `tlsfb.ovl`. The
@@ -159,6 +159,14 @@ with the evidence.
   (`tests/hatari/memory_test.py` measures the room). No accessory runs on a 1 MB machine (decided 26 Nov 2026;
   guidelines 2.1, AERA-Atari 042fc11), so EFTP on a 1 MB ST runs alone: since 2.18 LOADMAX is ST-1's block for it
   (844,338) less the basepage and 256 KB of working memory; `make cftest` runs the FireBee build's core under qemu.
+- **Download to Library** (decided 19 Dec 2026; AERA-Atari's libsave/libovl, EMail's ui/library.c is the example): File >
+  Download to Library... and the file pane's menu, one file, through the family Save dialog (`common/ui/filepick.c`,
+  `-DFP_PLACES`) with the Library as a place; ui/library.c is the glue, `EFTPLIB.OVL` (tag ELIB, `common/ui/libovl.mk`, in
+  both zips) is loaded for the dialog and again for the store, never for the transfer, and the file comes down as a row of
+  the Transfers to `lib\SAVE.TMP`. The host is Settings' Gateway address; the floor is EFTP's own 256 KB, so on ST-1 (298 KB
+  free) the command is greyed, as it is with no Gateway address or no overlay (decided 19 Dec 2026). The Library keeps the file
+  as the server has it (binary). New objects: `LIBOBJS`, linked before airpad. Rig: `tests/hatari/library_test.py` (Falcon, TT, ST-2;
+  greyed on ST-1), which reads the free memory from the console (`LIBRARY free ...`).
 - **The speed rig's layout** (2.18): the Makefile's pads (HOTPAD, OFFPAD, LIBCPAD, ATPAD, UIPAD, QUEUEPAD,
   XFERPAD, FILESPAD, WINPAD, FIELDPAD, AIRPAD), dialogs.c's jump over AIR_SKIP bytes in show_page, win.c's over TOOL_SKIP in tool_layout, and
   `tools/linkorder.py` (libc.o in 2.17's order, `tools/libc.o.order`) keep the code where 2.17 was measured. New code

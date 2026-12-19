@@ -1160,6 +1160,10 @@ static void rclick(WIN *w, short mx, short my)
 		lab[n] = side == SIDE_LOCAL ? "Upload \x03         ^T" : "\x04 Download       ^T";
 		cmd[n++] = C_TRANSFER;
 	}
+	if (side == SIDE_REMOTE && ftp && files_one_file(SIDE_REMOTE)) {
+		lab[n] = library_ready() ? "Download to Library..." : "~Download to Library...";
+		cmd[n++] = C_DLLIB;
+	}
 	if (n) {
 		lab[n] = "-";
 		cmd[n++] = 0;
@@ -1566,4 +1570,19 @@ void files_init(void)
 	str_copy(ldir, opt.ldir, sizeof(ldir));
 	if (ldir[0] && !pf_isdir(ldir))
 		ldir[0] = 0;
+}
+
+/* the one file marked on a side (not a folder), or 0: Download to Library's (last in the file, as the layout's order keeps) */
+const FENTRY *files_one_file(int side)
+{
+	SIDE *s = &sd[side];
+	long i;
+	const FENTRY *f = 0;
+	int n = 0;
+	for (i = 0; i < s->l.n; i++)
+		if (s->mark[i]) {
+			n++;
+			f = &s->l.e[i];
+		}
+	return n == 1 && f->type != FE_DIR ? f : 0;
 }
