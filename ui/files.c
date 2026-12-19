@@ -1578,11 +1578,12 @@ const FENTRY *files_one_file(int side)
 	SIDE *s = &sd[side];
 	long i;
 	const FENTRY *f = 0;
-	int n = 0;
+	if (s->nmarks != 1)
+		return 0;
 	for (i = 0; i < s->l.n; i++)
 		if (s->mark[i]) {
-			n++;
 			f = &s->l.e[i];
+			break;
 		}
-	return n == 1 && f->type != FE_DIR ? f : 0;
+	return f && f->type != FE_DIR ? f : 0;
 }

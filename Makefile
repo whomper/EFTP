@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,mainpad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -Wl,-u,libpad -Wl,-u,libpad_str -Wl,-u,libpad_ro -Wl,-u,libpad_data -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,mainpad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -Wl,-u,libpad -Wl,-u,mainpad_bss -Wl,-u,layout_pad1 -Wl,-u,avpad -Wl,-u,avpad_bss -Wl,-u,libpad_str -Wl,-u,libpad_ro -Wl,-u,libpad_data -Wl,-u,libpad_bss -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -55,7 +55,7 @@ CORE    := util charset conn ftp xfer store futil bidi secret ctime tz ovl
 # ms on the Falcons, 28 Nov 2026)
 LAST    := room room_tos roomask setair gem_emu airpad
 ATARI   := libcpad libc atpad tos tospad plat_tos platpad net_tos netpad sting gem tls_ovl crash bigbuf
-UI      := uipad main mainpad draw win files queue queuepad dialogs popup poppad font fontsel about theme colours dsp_ovl help av alert dialog field fieldpad mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
+UI      := uipad main mainpad draw win files queue queuepad dialogs popup poppad font fontsel about theme colours dsp_ovl help av avpad alert dialog field fieldpad mbar aboutbox iconify clip clipedit dd panebar text notify aboutline offdraw click hebkey tooltip arrowed progbar offpage eye cpucheck
 
 # Download to Library (decided 19 Dec 2026): the family Save dialog with the
 # Library as a place (filepick, fsel, dirlist, dirread), libsave's glue and the
@@ -198,7 +198,7 @@ $(OBJDIR)/hotpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # 346 bytes longer, its pieces last in win.o and win.o.order's +20 and +6
 # keeping the rest in place: WINPAD 154 -> 64)
 XFERPAD  := 148
-FILESPAD := 2
+FILESPAD := 248
 WINPAD   := 64
 # common 177998e (12 Dec 2026): futil's pf_save 22 bytes longer (pf_flush), LIBCPAD 36 -> 14
 LIBCPAD := 42
@@ -212,7 +212,7 @@ UIPAD   := 56
 # its 2.20 place modulo 256
 # common 9b0765b: dialog.o 22 bytes longer (238 -> 216)
 # common c02e1212: popup.o +32 (POPPAD), dialog.o +892: FIELDPAD 216 -> 164
-FIELDPAD := 58
+FIELDPAD := 164
 # common c02e1212 (15 Dec 2026): text.o longer (text_fx's bold on a TT's TOS),
 # TEXTPAD after it puts offpage.o, the off-screen drawing, at its 2.24 place
 # modulo 256 (OFFPAD 8 -> 168 again for conn.o); popup.o 32 bytes longer,
@@ -228,8 +228,8 @@ PLATPAD := 215
 NETPAD  := 209
 POPPAD  := 224
 # after main.o, which grew by the Download to Library command (19 Dec 2026): queue.o and what follows at their 2.25 places modulo 256
-MAINPAD := 228
-$(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o $(OBJDIR)/xferpad.o $(OBJDIR)/filespad.o $(OBJDIR)/winpad.o $(OBJDIR)/fieldpad.o $(OBJDIR)/textpad.o $(OBJDIR)/poppad.o $(OBJDIR)/tospad.o $(OBJDIR)/platpad.o $(OBJDIR)/netpad.o $(OBJDIR)/mainpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+MAINPAD := 0
+$(OBJDIR)/libcpad.o $(OBJDIR)/atpad.o $(OBJDIR)/uipad.o $(OBJDIR)/xferpad.o $(OBJDIR)/filespad.o $(OBJDIR)/winpad.o $(OBJDIR)/fieldpad.o $(OBJDIR)/textpad.o $(OBJDIR)/poppad.o $(OBJDIR)/tospad.o $(OBJDIR)/platpad.o $(OBJDIR)/netpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$($(shell echo $(basename $(notdir $@)) | tr a-z A-Z)) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 # after offpage.o, in the hot block: common abd43e5 made it 8 bytes smaller,
 # and conn.o and charset.o after it, a download's own code, came 8 lower
@@ -260,11 +260,18 @@ AIRPAD := 240
 AIRPAD_STR := 250
 $(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=airpad -DPAD_TEXT=$(AIRPAD) -DPAD_STR=$(AIRPAD_STR) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
+# bss: main.o's o.1 two bytes longer (the command's enum), av.o's av_people_hook 4 more: each a pad of the
+# rest of 256, so the BSS after them is at 2.26's places modulo 256 (the data cache's view)
+MAINPAD_BSS := 254
+AVPAD_BSS := 252
+AVPAD := 150
+$(OBJDIR)/mainpad.o $(OBJDIR)/avpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+	$(CC) -m68000 -DPAD_NAME=$(basename $(notdir $@)) -DPAD_TEXT=$(if $(filter mainpad.o,$(notdir $@)),$(MAINPAD),$(AVPAD)) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=$(if $(filter mainpad.o,$(notdir $@)),$(MAINPAD_BSS),$(AVPAD_BSS)) -c -o $@ $<
 LIBPAD_T := 16
 LIBPAD_RO := 148
 LIBPAD_STR := 39
 LIBPAD_DATA := 236
-LIBPAD_BSS := 0
+LIBPAD_BSS := 26
 $(OBJDIR)/libpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=libpad -DPAD_TEXT=$(LIBPAD_T) -DPAD_RO=$(LIBPAD_RO) -DPAD_STR=$(LIBPAD_STR) -DPAD_STR_BYTE=0x7d -DPAD_DATA=$(LIBPAD_DATA) -DPAD_BSS=$(LIBPAD_BSS) -c -o $@ $<
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)

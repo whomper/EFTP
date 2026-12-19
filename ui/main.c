@@ -239,6 +239,9 @@ void menu_update(void)
 	check(C_FALCON, opt.falcon);
 }
 
+/* keeps the code after it where it was (the speed rig's layout): Download to Library's line in menu_update made it 14 bytes longer */
+void __attribute__((used, noinline)) layout_pad1(void) { __asm__ volatile(".space 240"); }
+
 /* ---------------- Direct connection ----------------
  * FTPS with TLS on the Atari itself (TLS.OVL: BearSSL, RSA on the DSP),
  * as in EMail and ECal: a 68030 does a handshake in seconds, an 8 MHz
@@ -844,6 +847,8 @@ static void command(short cmd)
 		break;
 	}
 	menu_update();
+	/* the same for the case: command 14 bytes longer (branched over, never run) */
+	__asm__ volatile("bra.w 1f\n\t.space 226\n1:");
 }
 
 void ui_command(short cmd)

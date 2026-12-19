@@ -96,12 +96,14 @@ static void lib_mem(const char *when)
 int library_ready(void)
 {
 	static long size = -2;
-	if (!ftp || running || !opt.gate[0] || !files_one_file(SIDE_REMOTE))
+	if (!ftp || running || !opt.gate[0])
 		return 0;
 	if (size == -2) {
 		path_join(ovl_path, sizeof(ovl_path), opt.workdir, "eftplib.ovl");
 		size = pf_exists(ovl_path) ? pf_size(ovl_path) : -1;
 	}
+	if (!files_one_file(SIDE_REMOTE))
+		return 0;
 	return size > 0 && (long)Malloc(-1L) - size - 40 * 1024L >= LIB_FLOOR_KB * 1024L;
 }
 
