@@ -204,16 +204,14 @@ with the evidence.
 
 ## The next release carries
 
-Kept so nothing known waits behind it (no release of its own for any of these):
-- The Transfers list follows the running row only while that row is in view (decided 17 Dec 2026: moved off it by
-  hand, the list stays; moved back to show it, it goes with the run again): ui/queue.c's `follow`, with its rig,
-  `tests/hatari/follow_test.py` (fails on 2.25 at step 2). The pads are worked out again against 2.25 at the
-  candidate, the pairs run.
+Kept so nothing known waits behind it (no release of its own for any of these).
 
-Before it, 2.25 (15 Dec 2026, released to clear the backlog, decided 15 Dec 2026) carried the overlap fix and
-its rig, overlap_test.py on common's WINBOX.PRG, and common to df073b88 (FMD_START paired under a saved screen,
-TLS.OVL on a 68080, TLS.OVL 1.32), with the new pads (TEXTPAD, POPPAD, TOSPAD, PLATPAD, NETPAD) keeping 2.24's
-layout and `tests/hatari/dialogs_test.py` for the pop-up, Settings and About.
+Nothing now. 2.26 (19 Dec 2026) carried the Transfers list following the running row only while it is in view
+(ui/queue.c's `follow`, rig `tests/hatari/follow_test.py`), common to d426d391 and gateway/ to AERA-Gateway 2.1
+(eftpgate's throughput figures for the dashboard), QUEUEPAD 154. Before it, 2.25 (15 Dec 2026) carried the
+overlap fix and its rig, overlap_test.py on common's WINBOX.PRG, common to df073b88 (FMD_START paired under a
+saved screen, TLS.OVL on a 68080, TLS.OVL 1.32), the pads TEXTPAD, POPPAD, TOSPAD, PLATPAD and NETPAD keeping
+2.24's layout, and `tests/hatari/dialogs_test.py`.
 
 ## Maintenance mode (decided 1 Nov 2026; changed 17 Nov 2026)
 
