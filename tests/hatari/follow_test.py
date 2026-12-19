@@ -32,7 +32,7 @@ print("on %s, %s" % (m.describe(), m.prg), flush=True)
 ST = m.name in ("ST", "ST-1", "STE")
 for i in range(40):
     server.FILES["pub/atari/f%02d.bin" % i] = 6000
-server.FILES["pub/atari/demos/Cuddly Demos.st"] = 1500000     # the first file holds the run on row 1
+server.FILES["pub/atari/demos/Cuddly Demos.st"] = 600000 if ST else 1500000     # the first file holds the run on row 1
 srv, home = server.ftp_server(work, rate=3000 if ST else 30000)
 hd = server.drive_c(work, prg=m.prg)
 r = rig.Rig(work, m, extra=m.network())
