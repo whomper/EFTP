@@ -109,8 +109,8 @@ def nap(s):
     time.sleep(s * (4 if ST else 1))
 
 
-def up(shot):
-    return not ImageChops.difference(bar0, Image.open(shot).convert("L").crop(BAR)).getbbox()
+def up(shot, ref=None):
+    return not ImageChops.difference(ref or bar0, Image.open(shot).convert("L").crop(BAR)).getbbox()
 
 
 def menu():
@@ -173,7 +173,7 @@ try:
     tmp = rig.machines.ci_path(hd, "lib/SAVE.TMP")
     check(not os.path.exists(tmp), "2: the cache copy is gone")
     check("RETR /pub/atari/index.html" in log(), "2: it came down as a transfer (RETR)")
-    r.shot("2-done")
+    bar2 = Image.open(r.shot("2-done")).convert("L").crop(BAR)    # with the status line "Stored in the Library."
 
     # 3. Cancel stores nothing
     files = sorted(os.listdir(os.path.join(lib, "Docs")))
@@ -184,7 +184,7 @@ try:
     r.click(*CANCEL)
     nap(3)
     check(sorted(os.listdir(os.path.join(lib, "Docs"))) == files, "3: Cancel stored nothing")
-    check(up(r.shot("3-after")), "3: and the line is still up")
+    check(up(r.shot("3-after"), bar2), "3: and the line is still up")
 
     # 4. a folder marked: the command is greyed
     r.click(400, ROW0 + 1 * ROWH)               # demos
@@ -202,8 +202,8 @@ try:
     nap(8)
     r.shot("5-dialog")
     r.click(*SAVE)                              # the dialog starts in the Atari folder shown, C:\
-    gotc = rig.machines.ci_path(hd, "index.htm")      # the dialog proposes the 8+3 name for a drive
-    check(wait_for(lambda: os.path.exists(gotc), 40), "5: an Atari folder chosen: the file comes down there")
+    # the dialog proposes the 8+3 name for a drive; the host's name for it as the emulated disk makes it
+    check(wait_for(lambda: os.path.exists(rig.machines.ci_path(hd, "index.htm")), 40), "5: an Atari folder chosen: the file comes down there")
     nap(3)
     check(sorted(os.listdir(os.path.join(lib, "Docs"))) == files, "5: and nothing goes into the Library")
 

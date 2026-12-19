@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,mainpad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,mainpad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -Wl,-u,libpad -Wl,-u,libpad_str -Wl,-u,libpad_ro -Wl,-u,libpad_data -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -60,7 +60,8 @@ UI      := uipad main mainpad draw win files queue queuepad dialogs popup poppad
 # Download to Library (decided 19 Dec 2026): the family Save dialog with the
 # Library as a place (filepick, fsel, dirlist, dirread), libsave's glue and the
 # imports of EFTPLIB.OVL (libimp.c, by common/ui/libovl.mk), all linked after
-# everything else but airpad, which keeps the data where it was
+# everything else, and libpad after them, which puts the end of each section back (the pads before
+# stay as 2.26 had them: the old objects' code, strings, data and BSS are where they were, modulo 256)
 LIBOBJS := filepick fsel dirlist dirread busy library libsave libimp
 
 OBJDIR  := build
@@ -97,7 +98,7 @@ HOTPAD  := 132
 OBJS0   := $(OBJDIR)/crt0.o $(OBJDIR)/sting_s.o $(OBJDIR)/nf.o $(OBJDIR)/crash_s.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(HOT))) $(OBJDIR)/hotpad.o \
            $(addprefix $(OBJDIR)/,$(addsuffix .o,$(filter-out $(HOT),$(CORE) $(ATARI) $(UI)))) \
-           $(addprefix $(OBJDIR)/,$(addsuffix .o,$(filter-out airpad,$(LAST)) $(LIBOBJS) airpad))
+           $(addprefix $(OBJDIR)/,$(addsuffix .o,$(LAST) $(LIBOBJS) libpad))
 OBJS    := $(OBJS0)
 HDRS    := $(wildcard src/*.h atari/*.h atari/include/*.h ui/*.h \
            common/src/*.h common/atari/*.h common/atari/include/*.h common/ui/*.h common/dsp/*.h)
@@ -255,10 +256,17 @@ QUEUEPAD := 154
 # the data at its 2.22 place modulo 256
 # common c02e1212: aboutbox.o +104, progbar.o +780 (AIRPAD 226 -> 240) and
 # the strings longer (AIRPAD_STR 248 -> 250): the data at its 2.24 place modulo 256
-AIRPAD := 166
-AIRPAD_STR := 204
+AIRPAD := 240
+AIRPAD_STR := 250
 $(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=airpad -DPAD_TEXT=$(AIRPAD) -DPAD_STR=$(AIRPAD_STR) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
+LIBPAD_T := 16
+LIBPAD_RO := 148
+LIBPAD_STR := 39
+LIBPAD_DATA := 236
+LIBPAD_BSS := 0
+$(OBJDIR)/libpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+	$(CC) -m68000 -DPAD_NAME=libpad -DPAD_TEXT=$(LIBPAD_T) -DPAD_RO=$(LIBPAD_RO) -DPAD_STR=$(LIBPAD_STR) -DPAD_STR_BYTE=0x7d -DPAD_DATA=$(LIBPAD_DATA) -DPAD_BSS=$(LIBPAD_BSS) -c -o $@ $<
 $(OBJDIR)/queuepad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=queuepad -DPAD_TEXT=$(QUEUEPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 $(OBJDIR)/%.o: src/%.c $(HDRS) | $(OBJDIR)
