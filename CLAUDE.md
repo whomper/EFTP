@@ -214,7 +214,9 @@ with the evidence.
 
 Kept so nothing known waits behind it (no release of its own for any of these).
 
-Nothing now. 2.27 (19 Dec 2026) carried Download to Library (File > Download to Library... and the file pane's menu, EFTPLIB.OVL in both zips; greyed with no Gateway address, no overlay or under 256 KB free, so on a 1 MB ST), the hot code, read-only data, data and BSS kept at 2.26's places modulo 256 (nfpad, mainpad, avpad, libpad; nf.o is linked now), and `tests/hatari/gemprof.py` (the two rows by function, 2.26 against the candidate). Before it, 2.26 (19 Dec 2026) carried the Transfers list following the running row only while it is in view
+- common d6df3b9f (the hub's conn.c fix: Esc or Undo taken during a steady read, `fill()` looks at `conn_stop` after each turn) with CONNPAD 174 keeping the objects after conn.o at 2.27's places modulo 256, and its rig `tests/hatari/esc_xfer_test.py` (Esc during a flowing download ends it within a second; it passes on 2.27's build too, as EFTP's file transfers already looked at the stop: a guard, not a reproduction).
+
+Before it, 2.27 (19 Dec 2026) carried Download to Library (File > Download to Library... and the file pane's menu, EFTPLIB.OVL in both zips; greyed with no Gateway address, no overlay or under 256 KB free, so on a 1 MB ST), the hot code, read-only data, data and BSS kept at 2.26's places modulo 256 (nfpad, mainpad, avpad, libpad; nf.o is linked now), and `tests/hatari/gemprof.py` (the two rows by function, 2.26 against the candidate). Before it, 2.26 (19 Dec 2026) carried the Transfers list following the running row only while it is in view
 (ui/queue.c's `follow`, rig `tests/hatari/follow_test.py`), common to d426d391 and gateway/ to AERA-Gateway 2.1
 (eftpgate's throughput figures for the dashboard), QUEUEPAD 154. Before it, 2.25 (15 Dec 2026) carried the
 overlap fix and its rig, overlap_test.py on common's WINBOX.PRG, common to df073b88 (FMD_START paired under a

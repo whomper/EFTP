@@ -39,7 +39,7 @@ CFLAGS  := -m68000 -Os -fomit-frame-pointer -ffreestanding -fno-builtin \
            -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wno-pointer-sign \
            -DFTP_TOS -DDLG_CPU -DDLG_CLICK -nostdinc -isystem $(GCCINC) -Iatari/include -Icommon/atari/include \
            -Isrc -Icommon/src -Iatari -Icommon/atari -Iui -Icommon/ui -Icommon/third_party/bearssl/inc
-LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,mainpad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -Wl,-u,nfpad -Wl,-u,libpad -Wl,-u,mainpad_ro -Wl,-u,mainpad_bss -Wl,-u,layout_pad1 -Wl,-u,avpad -Wl,-u,avpad_bss -Wl,-u,libpad_str -Wl,-u,libpad_ro -Wl,-u,libpad_data -Wl,-u,libpad_bss -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
+LDFLAGS := -Wl,-u,hotpad -Wl,-u,queuepad -Wl,-u,mainpad -Wl,-u,offpad -Wl,-u,libcpad -Wl,-u,atpad -Wl,-u,uipad -Wl,-u,xferpad -Wl,-u,filespad -Wl,-u,winpad -Wl,-u,airpad -Wl,-u,fieldpad -Wl,-u,textpad -Wl,-u,poppad -Wl,-u,tospad -Wl,-u,platpad -Wl,-u,netpad -Wl,-u,airpad_str -Wl,-u,connpad -Wl,-u,nfpad -Wl,-u,libpad -Wl,-u,mainpad_ro -Wl,-u,mainpad_bss -Wl,-u,layout_pad1 -Wl,-u,avpad -Wl,-u,avpad_bss -Wl,-u,libpad_str -Wl,-u,libpad_ro -Wl,-u,libpad_data -Wl,-u,libpad_bss -m68000 -nostdlib -static -no-pie -Wl,--emit-relocs -Wl,-T,common/atari/link.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-warn-rwx-segments -Wl,--gc-sections
 
 # BearSSL 0.6, for the tests on this computer: on the Atari the TLS is
@@ -85,7 +85,7 @@ PROFILE ?= 20
 # shared code growing behind them moves none of them (17 Nov 2026: common's
 # sync moved a file's start in the folder of 400 575 -> 585 ms on
 # Falcon-4:256 with NVDI; with them here, 570-580)
-HOT     := xfer xferpad ftp files filespad draw win winpad text textpad offpage offpad conn charset
+HOT     := xfer xferpad ftp files filespad draw win winpad text textpad offpage offpad conn connpad charset
 # then a pad (common/atari/codepad.S) that keeps the code after the hot
 # block where 2.11's speed was measured, modulo 256: common's conn.c grew by
 # 426 bytes (17 Nov 2026) and moved all of it by 170, a file's start in the
@@ -264,6 +264,10 @@ $(OBJDIR)/airpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 # rest of 256, so the BSS after them is at 2.26's places modulo 256 (the data cache's view)
 # nf.o is linked now (the library's memory line, nf_debug), 240 bytes at the very start: 16 more puts
 # every object after it at 2.26's place modulo 256, FILESPAD 16 less
+# common d6df3b9f: conn.c's fill() 82 bytes longer: a pad after conn.o puts the objects after it back
+CONNPAD := 174
+$(OBJDIR)/connpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
+	$(CC) -m68000 -DPAD_NAME=connpad -DPAD_TEXT=$(CONNPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
 NFPAD := 16
 $(OBJDIR)/nfpad.o: common/atari/codepad.S Makefile | $(OBJDIR)
 	$(CC) -m68000 -DPAD_NAME=nfpad -DPAD_TEXT=$(NFPAD) -DPAD_RO=0 -DPAD_DATA=0 -DPAD_BSS=0 -c -o $@ $<
