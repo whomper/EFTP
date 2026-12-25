@@ -51,7 +51,7 @@ into, and halts with "OUT OF INTERNAL MEMORY" when it runs out; FOLDRxxx makes t
 - **Drag and drop** from one side to the other, or double-click, or **Upload** and **Download** in
   the toolbar.
 - **A transfer queue** with a progress bar, the speed and the time left for the whole transfer; Done, Skipped, Stopped and
-  Failed in colour, and why.
+  Failed in color, and why.
 - **Resume:** Stop (Esc) and Retry go on where a file stopped (REST); when the line drops in the
   middle, EFTP connects again by itself.
 - **A file already there:** ask, replace, resume, replace if older, or skip, for one file or all of
@@ -67,7 +67,7 @@ into, and halts with "OUT OF INTERNAL MEMORY" when it runs out; FOLDRxxx makes t
 - **File management on both sides:** new folder, rename, delete (folders with what is in them), and
   permissions on the server (`chmod` with tick boxes).
 - **Modern but Atari:** one window, a toolbar with tooltips, right-click menus, column titles that
-  sort, colour on 16- and 256-colour screens, a Settings dialog with a sidebar, the server's
+  sort, color on 16- and 256-color screens, a Settings dialog with a sidebar, the server's
   messages in a log pane, iconify, help in EHypView or ST-Guide.
 - **Hebrew** names, shown in the Atari character set; F10 switches to the Hebrew keyboard.
 - **Small and quick:** one program for every Atari, about 200 KB of plain 68000 code, that runs on a
@@ -132,7 +132,7 @@ The Gateway's setup, and the Delay, TCP window and `FOLDRxxx` advice are in the 
 EFTP shares a lot with [EMail](https://github.com/whomper/EMail),
 [ECal](https://github.com/whomper/ECal) and [ClaudeST](https://github.com/whomper/ClaudeST): the same
 freestanding TOS runtime, GEM bindings and STinG client, the same window with panes, dialogs,
-colours and Settings, and icons drawn the same way.
+colors and Settings, and icons drawn the same way.
 
 ## Building
 
@@ -165,10 +165,10 @@ Atari from the ST to the Falcon. The TLS for a Direct connection is not in it: `
 family's, is built in AERA-Atari from common's `tls.c` and BearSSL (`common/third_party/bearssl`)
 for the 68030, and comes here with `common/` (`common/tlsovl/TLS.OVL`); `make` copies it next to
 the program, never builds it. The tests on this computer link `tls.c` and BearSSL directly. `common/tools/mkroots.c` decodes `CACERT.PEM` (from `common/certs/`) into
-`ROOTS.DAT`. The desktop icon is the family's: its drawing, in 256 colours, 16 and black and white,
+`ROOTS.DAT`. The desktop icon is the family's: its drawing, in 256 colors, 16 and black and white,
 is `common/icons/EFTP.txt` (change it in AERA-Atari), and `make icons` (`common/tools/appicon.py`)
 makes `icons/`, `ui/icon.h`, `ui/icon16.h`, `ui/icon256.h` and the pictures in `docs/` from it.
-`EFTPNV.RSC` is `EFTP.RSC` with its 256-colour image on NVDI's own 256 colours, which share only
+`EFTPNV.RSC` is `EFTP.RSC` with its 256-color image on NVDI's own 256 colors, which share only
 4 with TOS's.
 
 ## Tests
@@ -283,7 +283,7 @@ leading dash, and accented letters in UTF-8.
 
 The README's picture, `docs/screenshot.png`, is made by `screenshots.py WORK showcase`, as the family's
 rule for showcase pictures has it (guidelines 1.5): EFTP on the reference configuration (a Falcon in
-640 x 480 with 256 colours, TOS 4.04 and NVDI), a folder sent each way and a download under way, saved
+640 x 480 with 256 colors, TOS 4.04 and NVDI), a folder sent each way and a download under way, saved
 as a palette PNG with the pointer taken out. Everything in it was made for the picture: the server's
 and the Atari's files have made-up names and hold random bytes, and the server is the rigs' own
 (pyftpdlib on this computer). No one's real files are in it.
@@ -294,7 +294,7 @@ and the Atari's files have made-up names and hold random bytes, and the server i
 src/      the FTP core: the protocol and its listings (ftp.c), the transfer queue
           and names (xfer.c), settings and sites (store.c)
 ui/       the GEM program: the window and its panes, the file lists, the transfers,
-          dialogs, menus, the toolbar, fonts, colours, the About box
+          dialogs, menus, the toolbar, fonts, colors, the About box
 atari/    plat_tos.c: files, folders and time on GEMDOS
 common/   code shared with the other AERA programs (from AERA-Atari): the TOS runtime
           (start-up, system calls, a small C library, AES/VDI, TCP over STinG/STiK

@@ -14,10 +14,10 @@ the Gateway address in EFTP.INF says; gateway/'s copy, or LIB_GATEWAY=DIR):
      the Library, as it is on the server, byte for byte, and the cache copy
      (LIB\\SAVE.TMP) is gone;
   3. Cancel stores nothing and leaves the connection;
-  4. a folder marked: the command is greyed and does nothing;
+  4. a folder marked: the command is grayed and does nothing;
   5. an Atari folder chosen in the same dialog: a plain download there.
 
-On an ST with 1 MB (ST-1) the command is greyed instead: the overlay and
+On an ST with 1 MB (ST-1) the command is grayed instead: the overlay and
 EFTP's own 256 KB don't both fit, and nothing is loaded. The memory free at
 each step is read from the console, as the floor's proof.
 
@@ -135,11 +135,11 @@ try:
 
     if m.name == "ST-1":
         # a 1 MB ST has 298 KB free here: the overlay and EFTP's own 256 KB don't both fit, and the command is
-        # greyed (decided 19 Dec 2026), the Library not offered, the memory untouched
+        # grayed (decided 19 Dec 2026), the Library not offered, the memory untouched
         menu()
         nap(6)
         after = r.shot("1-st1")
-        check(differs(before, after) < 20000, "ST-1: the command is greyed: no dialog opens")
+        check(differs(before, after) < 20000, "ST-1: the command is grayed: no dialog opens")
         check("LIBRARY" not in open(os.path.join(work, "hatari.log"), errors="replace").read(),
               "ST-1: the overlay was never loaded")
         raise SystemExit(done())
@@ -186,7 +186,7 @@ try:
     check(sorted(os.listdir(os.path.join(lib, "Docs"))) == files, "3: Cancel stored nothing")
     check(up(r.shot("3-after"), bar2), "3: and the line is still up")
 
-    # 4. a folder marked: the command is greyed
+    # 4. a folder marked: the command is grayed
     r.click(400, ROW0 + 1 * ROWH)               # demos
     nap(1.5)
     a = r.shot("4-folder")

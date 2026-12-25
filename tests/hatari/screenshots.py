@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 AERA | Erez Yaary
 """The pictures in docs/: EFTP.PRG on a Falcon in 640x480 with 256
-colours (a folder coming down, one going up, one file on its way), the
+colors (a folder coming down, one going up, one file on its way), the
 Site Manager on an SFTP site, Settings > Gateway, and the same program on
 a 1 MB ST with a monochrome monitor.
 
@@ -173,7 +173,7 @@ if sys.argv[2:] == ["showcase"]:
     showcase()
     sys.exit(0)
 
-# the Falcon, in colour
+# the Falcon, in color
 r, srv, m = session("Falcon:256")
 try:
     time.sleep(30)

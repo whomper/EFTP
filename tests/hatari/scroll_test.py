@@ -36,7 +36,7 @@ work = os.path.abspath(sys.argv[1])
 os.makedirs(work, exist_ok=True)
 m = rig.machine(sys.argv[2] if len(sys.argv) > 2 else "Falcon-4:16", work)
 # the window's arrows and track, and the server pane's rows, in the
-# screenshots' pixels (640x480 colour, 640x400 mono)
+# screenshots' pixels (640x480 color, 640x400 mono)
 if m.screen == "mono":
     DOWN, TRACK = (631, 368), (631, 340)       # (a round moves about 40 of the 300 rows: no way back up needed)
     ROW0, AWAY, NROWS = 127, (630, 395), 10

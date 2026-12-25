@@ -33,7 +33,7 @@ EmuTOS, MagiC or MiNT, in 640×200 or larger, with about 350 KB free, and STinG,
 - **It fits your desktop.** Drop files on it from Thing, jinnee or Gemini; keep your sites in the Site
   Manager with encrypted passwords.
 
-![EFTP on a Falcon in 640x480 with 256 colours: the Atari's files on the left, the server's on the right, a folder sent each way and a download under way below](docs/screenshot.png)
+![EFTP on a Falcon in 640x480 with 256 colors: the Atari's files on the left, the server's on the right, a folder sent each way and a download under way below](docs/screenshot.png)
 
 ## Getting started
 
@@ -95,7 +95,7 @@ EFTP is tested on a real Falcon and in daily use there, and on the family's emul
 FireBee and a 68060 in Hatari, and MiNT with XaAES on a graphics card's screen in ARAnyM. `make test` runs the
 core's tests; the rest, and the emulated rigs, are in [docs/DEVELOPING.md](docs/DEVELOPING.md#tests).
 
-## Licence
+## License
 
 GPL version 2 or later, without any warranty ([COPYING](COPYING)). Copyright (C) 2026 AERA | Erez Yaary.
 It includes [BearSSL](common/third_party/bearssl) (MIT) and Mozilla's root certificates (MPL 2.0);

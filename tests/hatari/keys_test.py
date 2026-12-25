@@ -6,7 +6,7 @@ fields and controls and the list, Space on a tick and a button, the arrows in a 
 nothing else touched:
 
   1. Settings (^,), the cursor in Transfers' text field: Tab to the list of pages, Down twice (Look), Tab to
-     "Use colours", Down to "Show hidden files", Space ticks it; Return is OK: HIDDEN=1, COLOUR as it was;
+     "Use colors", Down to "Show hidden files", Space ticks it; Return is OK: HIDDEN=1, COLOR as it was;
   2. the Site Manager (^K), the cursor in the first site's name: Shift+Tab three times (Del, Copy, New), once more
      to the list, Down: the second site; Tab seven times to its protocol's four, Right: FTPS; Tab seven times to
      "Files go", Right: As text; Tab to Save and Space: saved;
@@ -76,7 +76,7 @@ try:
     r.shot("1-list")
     keys("DOWN", "DOWN", wait=1.5)              # Names, Look
     r.shot("1-look")
-    keys("TAB", "DOWN")                         # Use colours, Show hidden files
+    keys("TAB", "DOWN")                         # Use colors, Show hidden files
     r.key(0x39)                                 # Space: ticked
     time.sleep(1)
     r.shot("1-ticked")
@@ -108,8 +108,8 @@ finally:
 opt, sites = options()
 check(opt.get("HIDDEN") == "1" and before.get("HIDDEN", "0") != "1",
       "Settings: Space ticked Show hidden files, reached by Tab, the list's Down and Down (HIDDEN=%r)" % opt.get("HIDDEN"))
-check(opt.get("COLOUR") == before.get("COLOUR", opt.get("COLOUR")),
-      "Settings: Use colours, passed over, as it was (%r)" % opt.get("COLOUR"))
+check(opt.get("COLOR") == before.get("COLOR", opt.get("COLOR")),
+      "Settings: Use colors, passed over, as it was (%r)" % opt.get("COLOR"))
 check(len(sites) == 2, "two sites still (%d)" % len(sites))
 if len(sites) == 2:
     check(sites[1].get("PROTOCOL") == "ftps", "the second site, chosen with Down: FTPS by Right (%r)" % sites[1].get("PROTOCOL"))

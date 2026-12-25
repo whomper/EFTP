@@ -104,14 +104,14 @@ The desktop icon, two folders (a gold one here, a blue one on the
 server) with an arrow each way, is in the release (in the zip, in `icons/`): `EFTP.RSC` for
 the resource editors, `EFTP.ICN` and its mask `EFTPMK.ICN`. Take `EFTP.RSC` under TOS,
 EmuTOS, or NVDI with TOS's palette loaded (COLORVDI); under NVDI with its own palette take
-`EFTPNV.RSC`, whose 256-colour image is drawn in NVDI's colours.
+`EFTPNV.RSC`, whose 256-color image is drawn in NVDI's colors.
 
 ## The window
 
 One window, like a modern FTP program:
 
 - **The toolbar** along the top: Connect (Disconnect while connected),
-  Upload and Download with arrows in the colours files go in (terracotta
+  Upload and Download with arrows in the colors files go in (terracotta
   up to the server, green down to the Atari), the server's name with a
   light that is green while connected, and Stop, red while a transfer
   runs. Rest the mouse on a button to see what it does. In a narrow
@@ -326,8 +326,8 @@ same dialog an Atari drive is a plain download to the folder you choose.
 The command needs the Gateway's address in **Settings**, `EFTPLIB.OVL` in
 the folder of `EFTP.PRG`, and room for it: it is loaded while the dialog is
 open and again for the store, never while the file comes down, and EFTP keeps
-256 KB of its own free. Where any of these is missing the item is greyed.
-An ST with 1 MB and STinG has too little room for it: it is greyed there; an
+256 KB of its own free. Where any of these is missing the item is grayed.
+An ST with 1 MB and STinG has too little room for it: it is grayed there; an
 ST with 2 MB has plenty. One file at a time: a folder or several files
 cannot be marked for it.
 
@@ -454,7 +454,7 @@ uses UTC until you choose one.
 ## Server messages
 
 **Transfers > Server messages** (^L) shows the conversation with the
-server in the transfers pane: what EFTP sends in grey, the server's
+server in the transfers pane: what EFTP sends in gray, the server's
 answers in black, errors in red. ^L again shows the transfers.
 
 ## Settings
@@ -469,7 +469,7 @@ Settings itself holds only the settings.
   such names: SCREENSHOT-1.PNG comes down as SCREEN~1.PNG. Switch it
   off with MiNT or MagiC and long names. *Lower-case names going up*:
   README.TXT goes to the server as readme.txt
-- **Look**: *Use colours*, on screens with 16 colours or more, for the
+- **Look**: *Use colors*, on screens with 16 colors or more, for the
   selection, the folders and the progress; hidden files; folders above
   files. Dialogs and buttons are in 3D wherever the AES draws 3D (TOS 4,
   MagiC, N.AES, XaAES), as every other program's are

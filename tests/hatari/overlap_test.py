@@ -6,11 +6,11 @@ XaAES through common's tests/xaaes/run.py (13 Dec 2026, the family's rule:
 anything drawn outside a WM_REDRAW goes through the rectangle list under
 BEG_UPDATE; EUpdate's overlap_test, whomper/EUpdate 0f0dc955, is the model).
 
-WINBOX.PRG (common's, common/tests/xaaes/winbox.c) opens a window of one colour over the toolbar's
+WINBOX.PRG (common's, common/tests/xaaes/winbox.c) opens a window of one color over the toolbar's
 Download, the divider between the panes and the Server pane, then moves
 itself 50 pixels left five times, 4 s apart: each move a redraw for EFTP of
 what it uncovers. Every screenshot with the window in it: the window's work
-area wholly its colour, nothing of EFTP's on it, and EFTP's rows beside it.
+area wholly its color, nothing of EFTP's on it, and EFTP's rows beside it.
 A press on EFTP's toolbar or divider (toolbar_click, divider_drag, drawn
 through the rectangle list since 13 Dec 2026, win.c's on_view) can't be
 tried here: XaAES tops the window it is pressed in.
@@ -68,7 +68,7 @@ def winbox_prg(out):
 
 def box_in(path):
     """the window's work area in a screenshot (the bounding box of its
-    colour, pen 3's green), and how many pixels in it are another colour;
+    color, pen 3's green), and how many pixels in it are another color;
     None when the window isn't there"""
     from PIL import Image
     im = Image.open(path).convert("RGB")
@@ -134,11 +134,11 @@ def main():
         if b is None:
             continue
         seen += 1
-        check(b[1] == 0, "%s: the window's work area %s wholly its own (%d pixels of another colour)"
+        check(b[1] == 0, "%s: the window's work area %s wholly its own (%d pixels of another color)"
               % (name, b[0], b[1]))
         if name == g[6]:
             # EFTP's list and Server pane beside it, at their place: drawn
-            # where uncovered (text, not the window's colour, right of it)
+            # where uncovered (text, not the window's color, right of it)
             im = Image.open(os.path.join(shots, name)).convert("RGB")
             cells = sum(1 for x in range(b[0][2] + 4, im.size[0] - 40) for y in range(140, 300)
                         if im.getpixel((x, y)) not in ((255, 255, 255), (0, 255, 0)))

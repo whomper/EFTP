@@ -122,7 +122,7 @@ These come from AERA-Atari's repo template and are the same in every app's CLAUD
   - anything the owner provides: his files, logs, screenshots, share links or file IDs, his words
     (`standards/GITHUB-IDENTITY.md`, Commits; a reported fault becomes a case made from scratch)
 - **README:** keep the section order from the template (Highlights, Getting started, How it reaches the
-  servers, Building, Source, Tests, Licence, family footer). Use British English.
+  servers, Building, Source, Tests, License, family footer). Use US English (decided 25 Dec 2026; guidelines 1.8).
 
 ## Talking with the owner
 
@@ -215,6 +215,8 @@ with the evidence.
 Kept so nothing known waits behind it (no release of its own for any of these).
 
 - common d6df3b9f (the hub's conn.c fix: Esc or Undo taken during a steady read, `fill()` looks at `conn_stop` after each turn) with CONNPAD 174 keeping the objects after conn.o at 2.27's places modulo 256, and its rig `tests/hatari/esc_xfer_test.py` (Esc during a flowing download ends it within a second; it passes on 2.27's build too, as EFTP's file transfers already looked at the stop: a guard, not a reproduction).
+
+- US English (decided 25 Dec 2026; guidelines 1.8): the text people read swept (Use colors, the INF's COLOR= with its note, GUIDE.md, README's License, DEVELOPING.md, rigs); an old COLOUR= is read once, the new COLOR= wins, only COLOR is written. Searched for colour, grey, centre, licence, organis, optimis, catalogue, behaviour, favour, analys, -ise, cancell, neighbour over README, docs/, ui/, src/ and tests/ (`common/` and `gateway/` are the hub's). Identifiers and file names (`opt.colour`, `colours.c`) stay until next touched. Layout pads to be worked out again from the link map at the gate (strings are a byte shorter).
 
 Before it, 2.27 (19 Dec 2026) carried Download to Library (File > Download to Library... and the file pane's menu, EFTPLIB.OVL in both zips; greyed with no Gateway address, no overlay or under 256 KB free, so on a 1 MB ST), the hot code, read-only data, data and BSS kept at 2.26's places modulo 256 (nfpad, mainpad, avpad, libpad; nf.o is linked now), and `tests/hatari/gemprof.py` (the two rows by function, 2.26 against the candidate). Before it, 2.26 (19 Dec 2026) carried the Transfers list following the running row only while it is in view
 (ui/queue.c's `follow`, rig `tests/hatari/follow_test.py`), common to d426d391 and gateway/ to AERA-Gateway 2.1

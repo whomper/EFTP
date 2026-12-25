@@ -1282,7 +1282,7 @@ int app_main(void)
 	menu_bar(mb.tree, 0);
 	av_exit();
 	v_clsvwk(vdi_h);
-	quit_step("colours, menu bar and VDI given back");
+	quit_step("colors, menu bar and VDI given back");
 	crash_remove();
 	{
 		const char *o = crash_over();

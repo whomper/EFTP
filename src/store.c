@@ -125,6 +125,8 @@ static void set_site(SITE *s, const char *k, const char *v)
 
 static int window_seen;		/* WINDOW= read: an old MAIN= gives way */
 
+static int color_seen;		/* COLOR= read: an old COLOUR= gives way */
+
 static void set_opt(const char *k, const char *v)
 {
 	short n = (short)atoi(v);
@@ -132,7 +134,8 @@ static void set_opt(const char *k, const char *v)
 	else if (!strcmp(k, "timeout")) opt.timeout = n < 10 ? 10 : n > 600 ? 600 : n;
 	else if (!strcmp(k, "keepalive")) opt.keepalive = n < 0 ? 0 : n;
 	else if (!strcmp(k, "log")) opt.log = n != 0;
-	else if (!strcmp(k, "colour") || !strcmp(k, "color")) opt.colour = n != 0;
+	else if (!strcmp(k, "color")) { color_seen = 1; opt.colour = n != 0; }
+	else if (!strcmp(k, "colour")) { if (!color_seen) opt.colour = n != 0; }	/* the old name, read once (US English, decided 25 Dec 2026) */
 	else if (!strcmp(k, "hidden")) opt.hidden = n != 0;
 	else if (!strcmp(k, "dirsfirst")) opt.dirsfirst = n != 0;
 	else if (!strcmp(k, "exists")) opt.exists = n >= EX_ASK && n <= EX_SKIP ? n : EX_ASK;
@@ -402,8 +405,8 @@ static void build(SBUF *bp)
 		"KEEPALIVE", "%d", opt.keepalive);
 	put_fmt(&b, "1 = write the conversation with the servers to EFTP.LOG (passwords hidden)",
 		"LOG", "%d", opt.log);
-	put_fmt(&b, "1 = colours (selection, folders, progress) on screens with 16 or more",
-		"COLOUR", "%d", opt.colour);
+	put_fmt(&b, "1 = colors (selection, folders, progress) on screens with 16 or more",
+		"COLOR", "%d", opt.colour);
 	put_fmt(&b, "1 = show hidden files: names starting with a dot, the hidden attribute",
 		"HIDDEN", "%d", opt.hidden);
 	put_fmt(&b, "1 = folders above files in the lists", "DIRSFIRST", "%d", opt.dirsfirst);

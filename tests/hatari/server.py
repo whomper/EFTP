@@ -97,7 +97,7 @@ def drive_c(work, inf_extra="", desk=None, prg=None):
                 "USER=atari\r\nPASS=falcon\r\nREMOTEDIR=/pub\r\n"
                 "[SITE]\r\nNAME=Atari archive\r\nHOST=127.0.0.1\r\nPORT=%d\r\nANONYMOUS=1\r\n" % (PORT, PORT))
     if desk:
-        # EmuTOS's desktop in a given Falcon mode (0x1B: 640x480, 256 colours)
+        # EmuTOS's desktop in a given Falcon mode (0x1B: 640x480, 256 colors)
         with open(os.path.join(hd, "EMUDESK.INF"), "w", newline="") as f:
             f.write("#R 02\r\n#E 1A E0 00 %s 60\r\n" % desk)
     return hd

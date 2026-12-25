@@ -90,14 +90,14 @@ def changed(a, b, box=None):
 
 def rows(shot, x0, x1):
     """a file pane between x0 and x1, cut into rows the height of its
-    selected ".." (the coloured bar at its top): for each row below it,
+    selected ".." (the colored bar at its top): for each row below it,
     the width of its ink (0: empty), as far as the pane goes"""
     im = image(shot)
     w, h = im.size
     px = im.load()
 
     def bar(x, y):
-        # the selection's blue: (0,0,170) in 16 colours, (0,121,219) in 256
+        # the selection's blue: (0,0,170) in 16 colors, (0,121,219) in 256
         # under NVDI (2.11 and later alike)
         r, g, b = px[x, y]
         return b > 120 and r < 90 and g < 150
@@ -120,7 +120,7 @@ def rows(shot, x0, x1):
     # the pane ends at its frame, or the next bar: a line across most of it
     end = bottom + 1
     while end < h and sum(1 for x in range(x0, x1) if drawn(x, end)) < 0.8 * (x1 - x0) and \
-            not 3 * 150 < sum(px[mid, end]) < 3 * 240:     # or the Transfers band's grey (256 colours)
+            not 3 * 150 < sum(px[mid, end]) < 3 * 240:     # or the Transfers band's gray (256 colors)
         end += 1
     widths = []
     for y0 in range(bottom + 1, end - pitch + 1, pitch):
