@@ -176,7 +176,7 @@ for a server, user or password. Left and Right move in it (with Shift: to the st
 the end), Clr/Home goes to the start.
 
 **File > Quick connect** connects to a server without making a site:
-its name, a port and protocol, and a login (none: anonymous). Tick "Keep it in the
+its name, a port and protocol, and a login (none: anonymous). Check "Keep it in the
 site list" to make it a site after all.
 
 EFTP uses passive mode, as every modern FTP program does: the Atari
@@ -373,7 +373,7 @@ other side:
 
 - **Ask** (the first time): EFTP shows the file, the size of both, and
   asks: **Replace**, **Resume** (go on where the copy there stopped,
-  when it is smaller) or **Skip**, the default (Return); tick "The same for the others" to
+  when it is smaller) or **Skip**, the default (Return); check "The same for the others" to
   answer for the rest of the transfer; Esc stops the transfer there,
   the file left as it is
 - **Replace it**, **Resume where it stopped**, **Skip it**: always
@@ -435,7 +435,7 @@ are used in:
 - **Delete** (Del): files, and folders with everything in them, after
   asking
 - **Permissions** (^I), on the server: read, write and run for the
-  owner, the group and the others, with the number (`644`) as you tick
+  owner, the group and the others, with the number (`644`) as you check
 - **Refresh** (^R, Esc): read the list again (the keys read both)
 
 **Options > Show hidden files** shows names starting with a dot on the
@@ -494,7 +494,7 @@ letters, set HEBFONT= in EFTP.INF: 1 for fonts with ISO-8859-8
 Hebrew, 2 for DOS 862, 0 for the Atari's own places.
 
 **Options > Direct connection** switches it on and off, the
-same as the tick in Settings > Gateway. **Options > Write a log**
+same as the check box in Settings > Gateway. **Options > Write a log**
 switches the log on and off (`EFTP.LOG` beside EFTP.PRG, with the
 passwords left out; at quit it names the four longest waits).
 
@@ -524,7 +524,7 @@ end of the toolbar (left of Stop) and of a dialog's title.
 | Undo           | in a dialog or an alert: Cancel                |
 | Esc            | in a dialog: empty the field; no field: Cancel |
 | Tab, Shift+Tab | in a dialog: the next or previous field or control, then the list |
-| Space          | in a dialog: tick the tick, open the choice, press the button with the ring |
+| Space          | in a dialog: check the check box, open the choice, press the button with the ring |
 | Arrows         | in a dialog: the next radio button; Up, Down the page or the site in a list, else the next control |
 | Space          | select the file under the cursor and move on   |
 | a letter       | to the name that starts with it                |

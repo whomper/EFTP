@@ -218,6 +218,8 @@ Kept so nothing known waits behind it (no release of its own for any of these).
 
 - US English (decided 25 Dec 2026; guidelines 1.8): the text people read swept (Use colors, the INF's COLOR= with its note, GUIDE.md, README's License, DEVELOPING.md, rigs); an old COLOUR= is read once, the new COLOR= wins, only COLOR is written. Searched for colour, grey, centre, licence, organis, optimis, catalogue, behaviour, favour, analys, -ise, cancell, neighbour over README, docs/, ui/, src/ and tests/ (`common/` and `gateway/` are the hub's). Identifiers and file names (`opt.colour`, `colours.c`) stay until next touched. Layout pads to be worked out again from the link map at the gate (strings are a byte shorter).
 
+- "Check box" for "tick box" (decided 26 Dec 2026; guidelines 1.8): GUIDE.md, DEVELOPING.md and the rigs' words swept, searched for tick box, ticked, unticked and tick (the clock tick, the code's comments and names stay).
+
 Before it, 2.27 (19 Dec 2026) carried Download to Library (File > Download to Library... and the file pane's menu, EFTPLIB.OVL in both zips; greyed with no Gateway address, no overlay or under 256 KB free, so on a 1 MB ST), the hot code, read-only data, data and BSS kept at 2.26's places modulo 256 (nfpad, mainpad, avpad, libpad; nf.o is linked now), and `tests/hatari/gemprof.py` (the two rows by function, 2.26 against the candidate). Before it, 2.26 (19 Dec 2026) carried the Transfers list following the running row only while it is in view
 (ui/queue.c's `follow`, rig `tests/hatari/follow_test.py`), common to d426d391 and gateway/ to AERA-Gateway 2.1
 (eftpgate's throughput figures for the dashboard), QUEUEPAD 154. Before it, 2.25 (15 Dec 2026) carried the

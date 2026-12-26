@@ -2,17 +2,17 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 AERA | Erez Yaary
 """The keyboard's reach in EFTP's dialogs (D25, CONTROLS 1, the guidelines' 5.10): Tab and Shift+Tab through the
-fields and controls and the list, Space on a tick and a button, the arrows in a radio group and in the list, and
+fields and controls and the list, Space on a check box and a button, the arrows in a radio group and in the list, and
 nothing else touched:
 
   1. Settings (^,), the cursor in Transfers' text field: Tab to the list of pages, Down twice (Look), Tab to
-     "Use colors", Down to "Show hidden files", Space ticks it; Return is OK: HIDDEN=1, COLOR as it was;
+     "Use colors", Down to "Show hidden files", Space checks it; Return is OK: HIDDEN=1, COLOR as it was;
   2. the Site Manager (^K), the cursor in the first site's name: Shift+Tab three times (Del, Copy, New), once more
      to the list, Down: the second site; Tab seven times to its protocol's four, Right: FTPS; Tab seven times to
      "Files go", Right: As text; Tab to Save and Space: saved;
   3. after ^Q: the second site has PROTOCOL=ftps and MODE=1, the first is as it was (ftp, MODE=0).
 
-Screenshots (the ring round the list, the tick, the radio) are left in WORKDIR.
+Screenshots (the ring round the list, the check box, the radio) are left in WORKDIR.
 
     keys_test.py WORKDIR [MACHINE]   (keys only: any machine and screen)
 """
@@ -77,9 +77,9 @@ try:
     keys("DOWN", "DOWN", wait=1.5)              # Names, Look
     r.shot("1-look")
     keys("TAB", "DOWN")                         # Use colors, Show hidden files
-    r.key(0x39)                                 # Space: ticked
+    r.key(0x39)                                 # Space: checked
     time.sleep(1)
-    r.shot("1-ticked")
+    r.shot("1-checked")
     keys("RETURN", wait=3)                      # OK
     # 2. the Site Manager
     r.ctrl("k")
@@ -91,7 +91,7 @@ try:
     keys(*["TAB"] * 7)                          # New, Copy, Del, Name, Server, Port, the protocol
     keys("RIGHT", wait=1.5)                     # FTPS
     r.shot("2-ftps")
-    keys(*["TAB"] * 7)                          # the tick, User, Password, the folders, "...", Files go
+    keys(*["TAB"] * 7)                          # the check box, User, Password, the folders, "...", Files go
     keys("RIGHT")                               # As text
     r.shot("2-text")
     keys("TAB")                                 # Save
@@ -107,7 +107,7 @@ finally:
 
 opt, sites = options()
 check(opt.get("HIDDEN") == "1" and before.get("HIDDEN", "0") != "1",
-      "Settings: Space ticked Show hidden files, reached by Tab, the list's Down and Down (HIDDEN=%r)" % opt.get("HIDDEN"))
+      "Settings: Space checked Show hidden files, reached by Tab, the list's Down and Down (HIDDEN=%r)" % opt.get("HIDDEN"))
 check(opt.get("COLOR") == before.get("COLOR", opt.get("COLOR")),
       "Settings: Use colors, passed over, as it was (%r)" % opt.get("COLOR"))
 check(len(sites) == 2, "two sites still (%d)" % len(sites))

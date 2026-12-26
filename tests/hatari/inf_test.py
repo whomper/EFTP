@@ -10,7 +10,7 @@ EFTP starts and quits three times, then once more after a change:
   1. the INF the test made (by hand, with a password in plain): EFTP
      writes it in its own form once, as it may;
   2. and 3. nothing changed: the file is untouched, its bytes and its date;
-  4. Options > Show hidden files ticked: the file is written, HIDDEN=1.
+  4. Options > Show hidden files checked: the file is written, HIDDEN=1.
 
     inf_test.py WORKDIR [MACHINE]     (Xvfb, xdotool, pip install pyftpdlib)
 """
@@ -74,7 +74,7 @@ try:
     time.sleep(2)
     run(change=True)
     after = state()
-    check(after[1] != first[1] and b"HIDDEN=1" in after[0], "4: Show hidden files ticked: written, HIDDEN=1")
+    check(after[1] != first[1] and b"HIDDEN=1" in after[0], "4: Show hidden files checked: written, HIDDEN=1")
 finally:
     srv.close_all()
 

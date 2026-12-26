@@ -65,7 +65,7 @@ into, and halts with "OUT OF INTERNAL MEMORY" when it runs out; FOLDRxxx makes t
 - **Site Manager:** your servers with their logins (passwords encrypted in `EFTP.INF`), the folders
   to start in, anonymous logins; **Quick connect** for the others.
 - **File management on both sides:** new folder, rename, delete (folders with what is in them), and
-  permissions on the server (`chmod` with tick boxes).
+  permissions on the server (`chmod` with check boxes).
 - **Modern but Atari:** one window, a toolbar with tooltips, right-click menus, column titles that
   sort, color on 16- and 256-color screens, a Settings dialog with a sidebar, the server's
   messages in a log pane, iconify, help in EHypView or ST-Guide.
